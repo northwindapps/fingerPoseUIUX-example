@@ -1,6 +1,6 @@
 # Finger Pose UI/UX Example
 
-An example iPad app that uses hand gestures as an interface. It recognizes hand shapes from the live camera, tracks your index fingertip as a cursor, and lets you press on-screen buttons with a pinch.
+An example iPad app that uses hand gestures as an interface. It recognizes hand shapes from the live camera, tracks your index fingertip as a cursor, and lets you press on-screen buttons and drag cards with a pinch.
 
 It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Everything runs on the device; no video is sent anywhere.
 
@@ -14,6 +14,7 @@ It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://a
 | 👍 Thumb up | Thumbs up |
 | ☝️ Index finger, any direction | Shows a cursor at the fingertip with its screen coordinates |
 | 🤏 Thumb to index fingertip, while pointing | Clicks the button under the cursor |
+| 🤏 Hold the pinch over a card and move | Drags the card; open the fingers to drop it |
 
 ## Requirements
 
@@ -45,6 +46,7 @@ Open the `.xcworkspace`, not the `.xcodeproj`.
 2. `Pointing` checks whether only the index finger is extended. MediaPipe's own label covers pointing up only; this check works in any direction.
 3. `GestureStabilizer` accepts a gesture only after it repeats for several frames, which stops flicker.
 4. `PinchDetector` measures the gap between thumb and index fingertips relative to palm size. The cursor freezes as the fingers close, so the click lands where you aimed. A held pinch clicks once, and a fist is ignored.
+5. `PinchDrag` moves the cursor with the hand while the pinch is held, and `CardBoard` moves the grabbed card. A drag survives losing sight of the hand for a few frames.
 
 The cursor shows where the fingertip appears in the camera picture, not the spot on the screen that the finger is aimed at. Coordinates are in screen points, with (0, 0) at the top left.
 
@@ -67,11 +69,11 @@ The cursor shows where the fingertip appears in the camera picture, not the spot
 
 - One hand at a time.
 - Pointing straight at the camera is unreliable, because the finger looks short and the thumb and index finger can appear to touch.
-- Pinch logic is tested with simulated values only, not with photos of real pinches.
+- Pinch and drag logic is tested with simulated values only, not with photos of real pinches.
 
 ## Tests
 
-Press **Cmd-U** in Xcode with a simulator selected. The tests run the recognizer on sample photos and check the pointing, pinch and click logic.
+Press **Cmd-U** in Xcode with a simulator selected. The tests run the recognizer on sample photos and check the pointing, pinch, click and drag logic.
 
 ## Credits
 

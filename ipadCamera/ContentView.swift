@@ -6,12 +6,14 @@ struct ContentView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var targets: [AirTarget: CGRect] = [:]
     @State private var screen = CGSize.zero
+    @State private var board = CardBoard()
 
     var body: some View {
         ZStack {
             Color.black
             CameraPreview(camera: camera)
             HandOverlay(points: camera.landmarks, frameSize: camera.frameSize)
+            CardsView(board: $board, hovered: hoveredCard, screen: screen)
             if let pointer = camera.pointer { PointerView(pointer: pointer, frameSize: camera.frameSize, isPinching: camera.isPinching) }
             GeometryReader { geo in
                 Color.clear
@@ -26,8 +28,17 @@ struct ContentView: View {
         .overlay { problem }
         .onPreferenceChange(AirTargetFrames.self) { targets = $0 }
         .onChange(of: camera.click) { click in
-            if let click, let target = target(at: click.point) { press(target) }
+            guard let click else { return }
+            if let target = target(at: click.point) {
+                press(target)
+            } else {
+                board.grab(at: screenPoint(click.point), in: screen)
+            }
         }
+        .onChange(of: camera.pointer) { pointer in
+            if let pointer { board.drag(to: screenPoint(pointer), in: screen) }
+        }
+        .onChange(of: camera.isPinching) { if !$0 { board.drop() } }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             camera.start()
@@ -39,7 +50,16 @@ struct ContentView: View {
     }
 
     private func target(at point: CGPoint) -> AirTarget? {
-        AirTarget.hit(Pointing.viewPoint(point, frameSize: camera.frameSize, in: screen), in: targets)
+        AirTarget.hit(screenPoint(point), in: targets)
+    }
+
+    private func screenPoint(_ point: CGPoint) -> CGPoint {
+        Pointing.viewPoint(point, frameSize: camera.frameSize, in: screen)
+    }
+
+    private var hoveredCard: Card? {
+        guard let pointer = camera.pointer, target(at: pointer) == nil else { return nil }
+        return board.card(at: screenPoint(pointer), in: screen)
     }
 
     private func press(_ target: AirTarget) {

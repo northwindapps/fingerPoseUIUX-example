@@ -26,6 +26,9 @@ final class CameraModel: NSObject, ObservableObject {
     private var stabilizer = GestureStabilizer()
     private var smoother = PointSmoother()
     private var pinch = PinchDetector()
+    private var drag: PinchDrag?
+    private var lostFrames = 0
+    private let maxLostFrames = 8   // how long a drag survives losing sight of the hand
 
     // Used only on `queue`.
     private var recognizer: GestureRecognizer?
@@ -134,6 +137,8 @@ final class CameraModel: NSObject, ObservableObject {
         pointer = nil
         smoother.reset()
         isPinching = false
+        drag = nil
+        lostFrames = 0
     }
 }
 
@@ -159,16 +164,7 @@ extension CameraModel: GestureRecognizerLiveStreamDelegate {
         DispatchQueue.main.async {
             let reading = result?.handGesture(frameSize: self.frameSize)
             self.landmarks = points
-            if let hand = PinchReading(points: points, frameSize: self.frameSize) {
-                let clicked = self.pinch.update(hand)
-                if let pointer = self.pointer, hand.isClosing {
-                    // Keep the cursor and gesture as they were until the fingers open.
-                    if clicked { self.click = AirClick(id: (self.click?.id ?? 0) + 1, point: pointer) }
-                    if self.isPinching != self.pinch.isDown { self.isPinching = self.pinch.isDown }
-                    return
-                }
-            }
-            if self.isPinching { self.isPinching = false }
+            if self.handlePinch(points) { return }
             let stable = self.stabilizer.update(reading)
             if self.gesture != stable { self.gesture = stable }
             if stable == .pointing, points.count == 21 {
@@ -178,5 +174,36 @@ extension CameraModel: GestureRecognizerLiveStreamDelegate {
                 self.smoother.reset()
             }
         }
+    }
+
+    /// Returns true while a pinch controls the cursor, so the gesture and cursor are otherwise left alone.
+    private func handlePinch(_ points: [CGPoint]) -> Bool {
+        guard let hand = PinchReading(points: points, frameSize: frameSize) else {
+            lostFrames += 1
+            if isPinching, lostFrames <= maxLostFrames { return true }
+            endPinch()
+            return false
+        }
+        lostFrames = 0
+        let clicked = pinch.update(hand)
+        guard let cursor = pointer, pinch.isDown || hand.isClosing else {
+            endPinch()
+            return false
+        }
+        if clicked {
+            drag = PinchDrag(points: points, cursor: cursor)
+            isPinching = true
+            click = AirClick(id: (click?.id ?? 0) + 1, point: cursor)
+        } else if !pinch.isDown {
+            endPinch()
+        } else if let drag, hand.gap <= PinchDetector.openGap {
+            pointer = smoother.update(drag.cursor(points: points))
+        }
+        return true
+    }
+
+    private func endPinch() {
+        drag = nil
+        if isPinching { isPinching = false }
     }
 }

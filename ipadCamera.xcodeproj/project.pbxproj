@@ -24,6 +24,7 @@
 		B6DC8A33BDBBFB908DF4E836 /* Pods_ipadCamera.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B61AE3952BB1086BCAC35948 /* Pods_ipadCamera.framework */; };
 		C0809A453A638C2E9321B837 /* victory.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FCB49B3BFBF9B47CF565CBF9 /* victory.jpg */; };
 		C1C72E9F47B09FA36A06B5E1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B86D5D6DAF9C2B34069917A /* ContentView.swift */; };
+		C5E4540350391A6D6C80BB62 /* DragCards.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C943E3C67BB2A824EE329E5 /* DragCards.swift */; };
 		CBD765401A54FBA9FC74CB3B /* RecognizerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661160C533AD2800A9BEB401 /* RecognizerFactory.swift */; };
 		D6B34C28C6D8A38C55E61392 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AEC5599BFD67F40A0D87C160 /* Foundation.framework */; };
 		D6FB1CF4CEEED9B745573DCF /* Pinch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35C11E8EBD530C61C43A3103 /* Pinch.swift */; };
@@ -54,6 +55,7 @@
 		5EE6E17DBC768B7A72090224 /* Pods-ipadCameraTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ipadCameraTests.release.xcconfig"; path = "Target Support Files/Pods-ipadCameraTests/Pods-ipadCameraTests.release.xcconfig"; sourceTree = "<group>"; };
 		661160C533AD2800A9BEB401 /* RecognizerFactory.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecognizerFactory.swift; sourceTree = "<group>"; };
 		67C626E9B681B60767C11431 /* HandGesture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HandGesture.swift; sourceTree = "<group>"; };
+		6C943E3C67BB2A824EE329E5 /* DragCards.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DragCards.swift; sourceTree = "<group>"; };
 		702C99105C9BCD4B58A3ACDD /* ipadCameraTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ipadCameraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		7D467C63E2F479220D0D83D2 /* GestureTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GestureTests.swift; sourceTree = "<group>"; };
 		7DF9640F7D0FAD6CDC4E3D70 /* ipadCamera.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ipadCamera.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -155,6 +157,7 @@
 				44D216FFCD8A174101CD9981 /* Pointing.swift */,
 				35C11E8EBD530C61C43A3103 /* Pinch.swift */,
 				9C5D4B81034699C7B388A795 /* AirTarget.swift */,
+				6C943E3C67BB2A824EE329E5 /* DragCards.swift */,
 			);
 			name = ipadCamera;
 			path = ipadCamera;
@@ -333,6 +336,7 @@
 				315C539671254927737692AA /* Pointing.swift in Sources */,
 				D6FB1CF4CEEED9B745573DCF /* Pinch.swift in Sources */,
 				15F50499CC1B345043FE61DE /* AirTarget.swift in Sources */,
+				C5E4540350391A6D6C80BB62 /* DragCards.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

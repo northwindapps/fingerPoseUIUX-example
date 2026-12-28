@@ -52,7 +52,35 @@ final class GestureTests: XCTestCase {
         }
         XCTAssertEqual(feed([0.9, 0.2, 0.9]), 0, "a single noisy frame is not a click")
         XCTAssertEqual(feed([0.2, 0.1, 0.1, 0.3, 0.1, 0.1]), 1, "holding or wobbling clicks once")
-        XCTAssertEqual(feed([0.6, 0.2, 0.1]), 1, "opening allows another click")
+        XCTAssertEqual(feed([0.6, 0.2, 0.1]), 0, "a single open frame keeps the pinch")
+        XCTAssertEqual(feed([0.6, 0.6, 0.2, 0.1]), 1, "opening allows another click")
+    }
+
+    func testDragMovesCursorByHandMovement() {
+        var hand = [CGPoint](repeating: .zero, count: 21)
+        hand[4] = CGPoint(x: 0.25, y: 0.5); hand[8] = CGPoint(x: 0.25, y: 0.5)
+        let drag = PinchDrag(points: hand, cursor: CGPoint(x: 0.5, y: 0.25))
+        XCTAssertEqual(drag.cursor(points: hand), CGPoint(x: 0.5, y: 0.25), "grabbing does not jump")
+        hand[4] = CGPoint(x: 0.5, y: 0.625); hand[8] = CGPoint(x: 0.5, y: 0.625)
+        XCTAssertEqual(drag.cursor(points: hand), CGPoint(x: 0.75, y: 0.375))
+    }
+
+    func testCardFollowsDragAndStaysOnScreen() {
+        let screen = CGSize(width: 800, height: 1000)
+        var board = CardBoard()   // rock starts at (200, 650)
+        board.grab(at: CGPoint(x: 210, y: 660), in: screen)
+        XCTAssertEqual(board.grabbed, .rock)
+        board.drag(to: CGPoint(x: 310, y: 360), in: screen)
+        XCTAssertEqual(board.center(.rock, in: screen).x, 300, accuracy: 0.01)
+        XCTAssertEqual(board.center(.rock, in: screen).y, 350, accuracy: 0.01)
+        board.drag(to: CGPoint(x: -500, y: 5000), in: screen)
+        XCTAssertEqual(board.center(.rock, in: screen).x, 60, accuracy: 0.01)
+        XCTAssertEqual(board.center(.rock, in: screen).y, 940, accuracy: 0.01)
+        board.drop()
+        board.drag(to: CGPoint(x: 400, y: 400), in: screen)
+        XCTAssertEqual(board.center(.rock, in: screen).x, 60, accuracy: 0.01)
+        board.grab(at: CGPoint(x: 400, y: 100), in: screen)
+        XCTAssertNil(board.grabbed, "pinching empty space grabs nothing")
     }
 
     func testFistNeverClicks() {

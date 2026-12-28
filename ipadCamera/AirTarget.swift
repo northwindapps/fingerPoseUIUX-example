@@ -5,7 +5,7 @@ enum AirTarget: Hashable {
     case scissors, peace, switchCamera
 
     /// The target under `point`, allowing some slack because aiming in the air is imprecise.
-    static func hit(_ point: CGPoint, in frames: [AirTarget: CGRect], slack: CGFloat = 24) -> AirTarget? {
+    static func hit<Key: Hashable>(_ point: CGPoint, in frames: [Key: CGRect], slack: CGFloat = 24) -> Key? {
         func distance(_ r: CGRect) -> CGFloat { hypot(r.midX - point.x, r.midY - point.y) }
         return frames
             .filter { $0.value.insetBy(dx: -slack, dy: -slack).contains(point) }

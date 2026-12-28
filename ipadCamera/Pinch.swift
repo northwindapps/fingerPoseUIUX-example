@@ -35,10 +35,16 @@ struct PinchDetector {
 
     private(set) var isDown = false
     private var closedFrames = 0
+    private var openFrames = 0
 
     mutating func update(_ reading: PinchReading) -> Bool {
         if isDown {
-            if reading.gap > Self.openGap { isDown = false }
+            // One noisy frame must not drop something being dragged.
+            openFrames = reading.gap > Self.openGap ? openFrames + 1 : 0
+            if openFrames >= Self.requiredFrames {
+                openFrames = 0
+                isDown = false
+            }
             return false
         }
         guard reading.gap < Self.closeGap, !reading.indexCurled else {
@@ -50,5 +56,26 @@ struct PinchDetector {
         closedFrames = 0
         isDown = true
         return true
+    }
+}
+
+/// Moves the cursor with the hand while pinched, starting from where the cursor was frozen.
+struct PinchDrag {
+    private let startHand: CGPoint
+    private let startCursor: CGPoint
+
+    init(points: [CGPoint], cursor: CGPoint) {
+        startHand = Self.pinchPoint(points)
+        startCursor = cursor
+    }
+
+    func cursor(points: [CGPoint]) -> CGPoint {
+        let hand = Self.pinchPoint(points)
+        return CGPoint(x: startCursor.x + hand.x - startHand.x, y: startCursor.y + hand.y - startHand.y)
+    }
+
+    /// Midway between thumb tip and index tip, which stays put when the fingers open to let go.
+    private static func pinchPoint(_ p: [CGPoint]) -> CGPoint {
+        CGPoint(x: (p[4].x + p[8].x) / 2, y: (p[4].y + p[8].y) / 2)
     }
 }
