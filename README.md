@@ -69,7 +69,7 @@ The cursor shows where the fingertip appears in the camera picture, not the spot
 
 - One hand at a time.
 - Pointing straight at the camera is unreliable, because the finger looks short and the thumb and index finger can appear to touch.
-- Pinch and drag logic is tested with simulated values only, not with photos of real pinches.
+- Pinch and drag work well in hands-on use on an iPad (7th generation), but the automated tests cover them with simulated values only.
 
 ## Tests
 
