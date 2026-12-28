@@ -1,0 +1,589 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		003BF6E4ED06F7B1338D6A18 /* CameraModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DCA2C5F325BDB0174EF44D4 /* CameraModel.swift */; };
+		0FD07DB7020758D63A67E4A4 /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = ABA7C65016BD2C83D5E12324 /* App.swift */; };
+		151BB606FE769A408F92B363 /* pointing_up.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3917C8CD15F2AC29F1A1858D /* pointing_up.jpg */; };
+		315C539671254927737692AA /* Pointing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D216FFCD8A174101CD9981 /* Pointing.swift */; };
+		4C6113308E5280414DB72367 /* thumb_up.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3D0711121ACE2EB594ED9422 /* thumb_up.jpg */; };
+		58D93B6A858AC2A25AD0FC51 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AEC5599BFD67F40A0D87C160 /* Foundation.framework */; };
+		81AC898DF20780B103C8C7F2 /* fist.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 846A62450BB1625FD22E2BEB /* fist.jpg */; };
+		8688996BC61D3EC98A4366CC /* HandGesture.swift in Sources */ = {isa = PBXBuildFile; fileRef = 67C626E9B681B60767C11431 /* HandGesture.swift */; };
+		9975B4541EFB5095E7AFC6B7 /* Pods_ipadCameraTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = BC19DB37D75ACA7A92EF5D01 /* Pods_ipadCameraTests.framework */; };
+		9CD4D72ED97A1E2983B90612 /* gesture_recognizer.task in Resources */ = {isa = PBXBuildFile; fileRef = 4FC13513BD540A14AE27EF45 /* gesture_recognizer.task */; };
+		9F5FBEEEFF3C0AE9366B4F31 /* GestureTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7D467C63E2F479220D0D83D2 /* GestureTests.swift */; };
+		AAA6F0CF767C9B5E0CA78A20 /* open_palm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9C8F3267AB3D4BDD0D5F9C26 /* open_palm.jpg */; };
+		AF538CE61077B47C5B993431 /* CameraPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4806F9009AAE3265778F59A9 /* CameraPreview.swift */; };
+		B6DC8A33BDBBFB908DF4E836 /* Pods_ipadCamera.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B61AE3952BB1086BCAC35948 /* Pods_ipadCamera.framework */; };
+		C0809A453A638C2E9321B837 /* victory.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FCB49B3BFBF9B47CF565CBF9 /* victory.jpg */; };
+		C1C72E9F47B09FA36A06B5E1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B86D5D6DAF9C2B34069917A /* ContentView.swift */; };
+		CBD765401A54FBA9FC74CB3B /* RecognizerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 661160C533AD2800A9BEB401 /* RecognizerFactory.swift */; };
+		D6B34C28C6D8A38C55E61392 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AEC5599BFD67F40A0D87C160 /* Foundation.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3C8A17548D5CB204BCAA4E4A /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 4D3883E34EA26FAD0B7E3D22 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 4DBC0A45AF5B7A817454FF59;
+			remoteInfo = ipadCamera;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		0D0CD38D86EC44E42EF97E66 /* Pods-ipadCamera.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ipadCamera.debug.xcconfig"; path = "Target Support Files/Pods-ipadCamera/Pods-ipadCamera.debug.xcconfig"; sourceTree = "<group>"; };
+		3917C8CD15F2AC29F1A1858D /* pointing_up.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = pointing_up.jpg; path = Images/pointing_up.jpg; sourceTree = "<group>"; };
+		3D0711121ACE2EB594ED9422 /* thumb_up.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = thumb_up.jpg; path = Images/thumb_up.jpg; sourceTree = "<group>"; };
+		40A4B1BDAEEC763E15F44B6B /* Pods-ipadCamera.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ipadCamera.release.xcconfig"; path = "Target Support Files/Pods-ipadCamera/Pods-ipadCamera.release.xcconfig"; sourceTree = "<group>"; };
+		44D216FFCD8A174101CD9981 /* Pointing.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Pointing.swift; sourceTree = "<group>"; };
+		4806F9009AAE3265778F59A9 /* CameraPreview.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraPreview.swift; sourceTree = "<group>"; };
+		4CC184A9769526C7D1BA0C7A /* Pods-ipadCameraTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ipadCameraTests.debug.xcconfig"; path = "Target Support Files/Pods-ipadCameraTests/Pods-ipadCameraTests.debug.xcconfig"; sourceTree = "<group>"; };
+		4DCA2C5F325BDB0174EF44D4 /* CameraModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraModel.swift; sourceTree = "<group>"; };
+		4FC13513BD540A14AE27EF45 /* gesture_recognizer.task */ = {isa = PBXFileReference; includeInIndex = 1; name = gesture_recognizer.task; path = Resources/gesture_recognizer.task; sourceTree = "<group>"; };
+		5B86D5D6DAF9C2B34069917A /* ContentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		5EE6E17DBC768B7A72090224 /* Pods-ipadCameraTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ipadCameraTests.release.xcconfig"; path = "Target Support Files/Pods-ipadCameraTests/Pods-ipadCameraTests.release.xcconfig"; sourceTree = "<group>"; };
+		661160C533AD2800A9BEB401 /* RecognizerFactory.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = RecognizerFactory.swift; sourceTree = "<group>"; };
+		67C626E9B681B60767C11431 /* HandGesture.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HandGesture.swift; sourceTree = "<group>"; };
+		702C99105C9BCD4B58A3ACDD /* ipadCameraTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = ipadCameraTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		7D467C63E2F479220D0D83D2 /* GestureTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GestureTests.swift; sourceTree = "<group>"; };
+		7DF9640F7D0FAD6CDC4E3D70 /* ipadCamera.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ipadCamera.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		846A62450BB1625FD22E2BEB /* fist.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = fist.jpg; path = Images/fist.jpg; sourceTree = "<group>"; };
+		9C8F3267AB3D4BDD0D5F9C26 /* open_palm.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = open_palm.jpg; path = Images/open_palm.jpg; sourceTree = "<group>"; };
+		ABA7C65016BD2C83D5E12324 /* App.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
+		AEC5599BFD67F40A0D87C160 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		B61AE3952BB1086BCAC35948 /* Pods_ipadCamera.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ipadCamera.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC19DB37D75ACA7A92EF5D01 /* Pods_ipadCameraTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ipadCameraTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		FCB49B3BFBF9B47CF565CBF9 /* victory.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = victory.jpg; path = Images/victory.jpg; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		6826DB6F2C85B9CFEE7B2BF4 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D6B34C28C6D8A38C55E61392 /* Foundation.framework in Frameworks */,
+				9975B4541EFB5095E7AFC6B7 /* Pods_ipadCameraTests.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		87EAED58F78396013D36B237 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				58D93B6A858AC2A25AD0FC51 /* Foundation.framework in Frameworks */,
+				B6DC8A33BDBBFB908DF4E836 /* Pods_ipadCamera.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		27B638603E0EB5A8B639D45C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7DF9640F7D0FAD6CDC4E3D70 /* ipadCamera.app */,
+				702C99105C9BCD4B58A3ACDD /* ipadCameraTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		77092F2C990128CD7B7C1601 /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				40A4B1BDAEEC763E15F44B6B /* Pods-ipadCamera.release.xcconfig */,
+				0D0CD38D86EC44E42EF97E66 /* Pods-ipadCamera.debug.xcconfig */,
+				5EE6E17DBC768B7A72090224 /* Pods-ipadCameraTests.release.xcconfig */,
+				4CC184A9769526C7D1BA0C7A /* Pods-ipadCameraTests.debug.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		774B6CFC7FDDFCB181C1AC42 /* ipadCameraTests */ = {
+			isa = PBXGroup;
+			children = (
+				7D467C63E2F479220D0D83D2 /* GestureTests.swift */,
+				846A62450BB1625FD22E2BEB /* fist.jpg */,
+				9C8F3267AB3D4BDD0D5F9C26 /* open_palm.jpg */,
+				3D0711121ACE2EB594ED9422 /* thumb_up.jpg */,
+				FCB49B3BFBF9B47CF565CBF9 /* victory.jpg */,
+				3917C8CD15F2AC29F1A1858D /* pointing_up.jpg */,
+			);
+			name = ipadCameraTests;
+			path = ipadCameraTests;
+			sourceTree = "<group>";
+		};
+		77F583EA7ECD8ED546AC7298 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				AEC5599BFD67F40A0D87C160 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		78FA6995A89738D678F8AA02 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				77F583EA7ECD8ED546AC7298 /* iOS */,
+				B61AE3952BB1086BCAC35948 /* Pods_ipadCamera.framework */,
+				BC19DB37D75ACA7A92EF5D01 /* Pods_ipadCameraTests.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C1324D6C539ECD060D4D44B7 /* ipadCamera */ = {
+			isa = PBXGroup;
+			children = (
+				ABA7C65016BD2C83D5E12324 /* App.swift */,
+				4DCA2C5F325BDB0174EF44D4 /* CameraModel.swift */,
+				4806F9009AAE3265778F59A9 /* CameraPreview.swift */,
+				5B86D5D6DAF9C2B34069917A /* ContentView.swift */,
+				67C626E9B681B60767C11431 /* HandGesture.swift */,
+				661160C533AD2800A9BEB401 /* RecognizerFactory.swift */,
+				4FC13513BD540A14AE27EF45 /* gesture_recognizer.task */,
+				44D216FFCD8A174101CD9981 /* Pointing.swift */,
+			);
+			name = ipadCamera;
+			path = ipadCamera;
+			sourceTree = "<group>";
+		};
+		DEFE52ACF894BAA8CC32CE9F = {
+			isa = PBXGroup;
+			children = (
+				27B638603E0EB5A8B639D45C /* Products */,
+				78FA6995A89738D678F8AA02 /* Frameworks */,
+				C1324D6C539ECD060D4D44B7 /* ipadCamera */,
+				774B6CFC7FDDFCB181C1AC42 /* ipadCameraTests */,
+				77092F2C990128CD7B7C1601 /* Pods */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		4DBC0A45AF5B7A817454FF59 /* ipadCamera */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 80CEB80804F8359353897A80 /* Build configuration list for PBXNativeTarget "ipadCamera" */;
+			buildPhases = (
+				C70A0545CC4854BAD9C2FCB0 /* [CP] Check Pods Manifest.lock */,
+				C243D7F0E0726E90990FEEFC /* Sources */,
+				87EAED58F78396013D36B237 /* Frameworks */,
+				E7459E075A1CFCD251486D59 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = ipadCamera;
+			productName = ipadCamera;
+			productReference = 7DF9640F7D0FAD6CDC4E3D70 /* ipadCamera.app */;
+			productType = "com.apple.product-type.application";
+		};
+		B43B7E8E74D8C81C8ED58E3D /* ipadCameraTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 0F24527AECA4EC328E595ECA /* Build configuration list for PBXNativeTarget "ipadCameraTests" */;
+			buildPhases = (
+				3B616FC6B74075B124C0995A /* [CP] Check Pods Manifest.lock */,
+				72CCDF119F8EB463DF4FF70E /* Sources */,
+				6826DB6F2C85B9CFEE7B2BF4 /* Frameworks */,
+				F34A95AEFFE5333070F2F430 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				324A070979FA7350247AA8EC /* PBXTargetDependency */,
+			);
+			name = ipadCameraTests;
+			productName = ipadCameraTests;
+			productReference = 702C99105C9BCD4B58A3ACDD /* ipadCameraTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		4D3883E34EA26FAD0B7E3D22 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = D473B52CF301EAC7FC033791 /* Build configuration list for PBXProject "ipadCamera" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = DEFE52ACF894BAA8CC32CE9F;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 100;
+			productRefGroup = 27B638603E0EB5A8B639D45C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				4DBC0A45AF5B7A817454FF59 /* ipadCamera */,
+				B43B7E8E74D8C81C8ED58E3D /* ipadCameraTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		E7459E075A1CFCD251486D59 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9CD4D72ED97A1E2983B90612 /* gesture_recognizer.task in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F34A95AEFFE5333070F2F430 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				81AC898DF20780B103C8C7F2 /* fist.jpg in Resources */,
+				AAA6F0CF767C9B5E0CA78A20 /* open_palm.jpg in Resources */,
+				4C6113308E5280414DB72367 /* thumb_up.jpg in Resources */,
+				C0809A453A638C2E9321B837 /* victory.jpg in Resources */,
+				151BB606FE769A408F92B363 /* pointing_up.jpg in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		3B616FC6B74075B124C0995A /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-ipadCameraTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		C70A0545CC4854BAD9C2FCB0 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-ipadCamera-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		72CCDF119F8EB463DF4FF70E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9F5FBEEEFF3C0AE9366B4F31 /* GestureTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C243D7F0E0726E90990FEEFC /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0FD07DB7020758D63A67E4A4 /* App.swift in Sources */,
+				003BF6E4ED06F7B1338D6A18 /* CameraModel.swift in Sources */,
+				AF538CE61077B47C5B993431 /* CameraPreview.swift in Sources */,
+				C1C72E9F47B09FA36A06B5E1 /* ContentView.swift in Sources */,
+				8688996BC61D3EC98A4366CC /* HandGesture.swift in Sources */,
+				CBD765401A54FBA9FC74CB3B /* RecognizerFactory.swift in Sources */,
+				315C539671254927737692AA /* Pointing.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		324A070979FA7350247AA8EC /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = ipadCamera;
+			target = 4DBC0A45AF5B7A817454FF59 /* ipadCamera */;
+			targetProxy = 3C8A17548D5CB204BCAA4E4A /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		48106C2DCE518B5A085FD1BE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		62C3EFF349A9D4CFF1203A28 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 40A4B1BDAEEC763E15F44B6B /* Pods-ipadCamera.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 637JS3JU7M;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to recognize your hand gestures. Video stays on this device.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yano.ipadCamera;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		8965D1C0BB48E42A3B8884EB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		A217369676572D9FE2DEB9F1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 0D0CD38D86EC44E42EF97E66 /* Pods-ipadCamera.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 637JS3JU7M;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to recognize your hand gestures. Video stays on this device.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.yano.ipadCamera;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		A648AB70F7B3690B55508BB4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4CC184A9769526C7D1BA0C7A /* Pods-ipadCameraTests.debug.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 637JS3JU7M;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = com.yano.ipadCameraTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ipadCamera.app/ipadCamera";
+			};
+			name = Debug;
+		};
+		D43C4479031C1781CB941589 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 5EE6E17DBC768B7A72090224 /* Pods-ipadCameraTests.release.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 637JS3JU7M;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "";
+				PRODUCT_BUNDLE_IDENTIFIER = com.yano.ipadCameraTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/ipadCamera.app/ipadCamera";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		0F24527AECA4EC328E595ECA /* Build configuration list for PBXNativeTarget "ipadCameraTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D43C4479031C1781CB941589 /* Release */,
+				A648AB70F7B3690B55508BB4 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		80CEB80804F8359353897A80 /* Build configuration list for PBXNativeTarget "ipadCamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				62C3EFF349A9D4CFF1203A28 /* Release */,
+				A217369676572D9FE2DEB9F1 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D473B52CF301EAC7FC033791 /* Build configuration list for PBXProject "ipadCamera" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				48106C2DCE518B5A085FD1BE /* Debug */,
+				8965D1C0BB48E42A3B8884EB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 4D3883E34EA26FAD0B7E3D22 /* Project object */;
+}

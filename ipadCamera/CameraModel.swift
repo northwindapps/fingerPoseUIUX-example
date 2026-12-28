@@ -1,0 +1,162 @@
+import AVFoundation
+import MediaPipeTasksVision
+import UIKit
+
+final class CameraModel: NSObject, ObservableObject {
+    // Published values are only changed on the main thread.
+    @Published private(set) var gesture: HandGesture?
+    @Published private(set) var landmarks: [CGPoint] = []   // 0...1 in the upright frame
+    @Published private(set) var pointer: CGPoint?           // smoothed index fingertip, while pointing
+    @Published private(set) var frameSize = CGSize(width: 1280, height: 720)
+    @Published private(set) var message: String?
+    @Published private(set) var permissionDenied = false
+
+    let session = AVCaptureSession()
+
+    private let queue = DispatchQueue(label: "camera")
+    private let output = AVCaptureVideoDataOutput()
+    private var stabilizer = GestureStabilizer()
+    private var smoother = PointSmoother()
+
+    // Used only on `queue`.
+    private var recognizer: GestureRecognizer?
+    private var position: AVCaptureDevice.Position = .front
+    private var orientation: AVCaptureVideoOrientation = .portrait
+    private var isConfigured = false
+    private var lastTimestamp = -1
+
+    func start() {
+        AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
+            guard let self else { return }
+            DispatchQueue.main.async { self.permissionDenied = !granted }
+            guard granted else { return }
+            self.queue.async {
+                self.configureIfNeeded()
+                if self.isConfigured, !self.session.isRunning { self.session.startRunning() }
+            }
+        }
+    }
+
+    func stop() {
+        queue.async { if self.session.isRunning { self.session.stopRunning() } }
+        clearReading()
+    }
+
+    func flipCamera() {
+        queue.async {
+            guard self.isConfigured else { return }
+            let next: AVCaptureDevice.Position = self.position == .front ? .back : .front
+            self.useCamera(next)
+        }
+        clearReading()
+    }
+
+    func setOrientation(_ new: AVCaptureVideoOrientation) {
+        queue.async {
+            self.orientation = new
+            self.applyOrientation()
+        }
+    }
+
+    private func configureIfNeeded() {
+        guard !isConfigured else { return }
+        do {
+            if recognizer == nil {
+                recognizer = try RecognizerFactory.make(mode: .liveStream, delegate: self)
+            }
+        } catch {
+            show("Could not load hand tracking: \(error.localizedDescription)")
+            return
+        }
+        output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_32BGRA]
+        output.alwaysDiscardsLateVideoFrames = true
+        output.setSampleBufferDelegate(self, queue: queue)
+        if !session.outputs.contains(output) {
+            guard session.canAddOutput(output) else { return show("Could not read camera frames.") }
+            session.addOutput(output)
+        }
+        isConfigured = useCamera(position)
+    }
+
+    @discardableResult
+    private func useCamera(_ new: AVCaptureDevice.Position) -> Bool {
+        guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: new),
+              let input = try? AVCaptureDeviceInput(device: device) else {
+            show("No camera available on this device.")
+            return false
+        }
+        session.beginConfiguration()
+        defer { session.commitConfiguration() }
+        let previous = session.inputs
+        previous.forEach(session.removeInput)
+        // Every camera supports .high, so switching cannot fail on the preset.
+        session.sessionPreset = .high
+        guard session.canAddInput(input) else {
+            previous.forEach { if session.canAddInput($0) { session.addInput($0) } }
+            show("Could not open the camera.")
+            return false
+        }
+        session.addInput(input)
+        if session.canSetSessionPreset(.hd1280x720) { session.sessionPreset = .hd1280x720 }
+        position = new
+        applyOrientation()
+        show(nil)
+        return true
+    }
+
+    /// Makes frames arrive upright, and mirrored for the front camera to match the preview.
+    private func applyOrientation() {
+        guard let connection = output.connection(with: .video) else { return }
+        if connection.isVideoOrientationSupported { connection.videoOrientation = orientation }
+        if connection.isVideoMirroringSupported {
+            connection.automaticallyAdjustsVideoMirroring = false
+            connection.isVideoMirrored = position == .front
+        }
+    }
+
+    private func show(_ text: String?) {
+        DispatchQueue.main.async { self.message = text }
+    }
+
+    private func clearReading() {
+        stabilizer.reset()
+        gesture = nil
+        landmarks = []
+        pointer = nil
+        smoother.reset()
+    }
+}
+
+extension CameraModel: AVCaptureVideoDataOutputSampleBufferDelegate {
+    func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer,
+                       from connection: AVCaptureConnection) {
+        guard let recognizer, let image = try? MPImage(sampleBuffer: sampleBuffer) else { return }
+        // MediaPipe requires strictly increasing timestamps.
+        let now = Int(ProcessInfo.processInfo.systemUptime * 1000)
+        lastTimestamp = max(now, lastTimestamp + 1)
+        try? recognizer.recognizeAsync(image: image, timestampInMilliseconds: lastTimestamp)
+
+        let size = CGSize(width: image.width, height: image.height)
+        DispatchQueue.main.async { if self.frameSize != size { self.frameSize = size } }
+    }
+}
+
+extension CameraModel: GestureRecognizerLiveStreamDelegate {
+    func gestureRecognizer(_ gestureRecognizer: GestureRecognizer,
+                           didFinishGestureRecognition result: GestureRecognizerResult?,
+                           timestampInMilliseconds: Int, error: Error?) {
+        let points = result?.handPoints ?? []
+        DispatchQueue.main.async {
+            let reading = result?.handGesture(frameSize: self.frameSize)
+            self.landmarks = points
+            let stable = self.stabilizer.update(reading)
+            if self.gesture != stable { self.gesture = stable }
+            if stable == .pointing, points.count == 21 {
+                self.pointer = self.smoother.update(points[Pointing.indexTip])
+            } else if self.pointer != nil {
+                self.pointer = nil
+                self.smoother.reset()
+            }
+        }
+    }
+}

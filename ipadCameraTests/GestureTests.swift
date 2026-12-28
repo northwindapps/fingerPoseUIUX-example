@@ -1,0 +1,63 @@
+import MediaPipeTasksVision
+import XCTest
+@testable import ipadCamera
+
+final class GestureTests: XCTestCase {
+    private func recognize(_ name: String, quarterTurns: Int = 0) throws -> HandGesture? {
+        let path = try XCTUnwrap(Bundle(for: Self.self).path(forResource: name, ofType: "jpg"))
+        let photo = rotate(try XCTUnwrap(UIImage(contentsOfFile: path)), quarterTurns: quarterTurns)
+        let result = try RecognizerFactory.make(mode: .image).recognize(image: MPImage(uiImage: photo))
+        let gesture = result.handGesture(frameSize: photo.size)
+        let top = result.gestures.first?.first
+        print("PHOTO \(name) turn \(quarterTurns): \(top?.categoryName ?? "no hand") \(top?.score ?? 0) -> \(gesture?.rawValue ?? "nil")")
+        return gesture
+    }
+
+    private func rotate(_ image: UIImage, quarterTurns: Int) -> UIImage {
+        let size = quarterTurns % 2 == 0 ? image.size : CGSize(width: image.size.height, height: image.size.width)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        return UIGraphicsImageRenderer(size: size, format: format).image { context in
+            context.cgContext.translateBy(x: size.width / 2, y: size.height / 2)
+            context.cgContext.rotate(by: CGFloat(quarterTurns) * .pi / 2)
+            image.draw(at: CGPoint(x: -image.size.width / 2, y: -image.size.height / 2))
+        }
+    }
+
+    func testPointingUpPhoto() throws { XCTAssertEqual(try recognize("pointing_up"), .pointing) }
+    func testPointingRightPhoto() throws { XCTAssertEqual(try recognize("pointing_up", quarterTurns: 1), .pointing) }
+    func testPointingDownPhoto() throws { XCTAssertEqual(try recognize("pointing_up", quarterTurns: 2), .pointing) }
+    func testPointingLeftPhoto() throws { XCTAssertEqual(try recognize("pointing_up", quarterTurns: 3), .pointing) }
+
+    func testScreenMappingMatchesAspectFill() {
+        // A 100x200 frame filling a 200x200 view is scaled 2x and cropped 100 points top and bottom.
+        let frame = CGSize(width: 100, height: 200), view = CGSize(width: 200, height: 200)
+        XCTAssertEqual(Pointing.viewPoint(CGPoint(x: 0.5, y: 0.5), frameSize: frame, in: view), CGPoint(x: 100, y: 100))
+        XCTAssertEqual(Pointing.viewPoint(CGPoint(x: 0, y: 0.25), frameSize: frame, in: view), CGPoint(x: 0, y: 0))
+    }
+
+    func testRockPhoto() throws { XCTAssertEqual(try recognize("fist"), .rock) }
+    func testScissorsPhoto() throws { XCTAssertEqual(try recognize("victory"), .scissors) }
+    func testThumbPhoto() throws { XCTAssertEqual(try recognize("thumb_up"), .thumbsUp) }
+    func testPaperPhoto() throws { XCTAssertEqual(try recognize("open_palm"), .paper) }
+
+    func testLowScoreIsIgnored() {
+        XCTAssertNil(HandGesture(label: "Victory", score: 0.4))
+        XCTAssertNil(HandGesture(label: "ILoveYou", score: 0.9))
+    }
+
+    func testScissorsAndPeaceShareAShape() {
+        XCTAssertEqual(HandGesture.scissors.title(gameMode: true), "Scissors")
+        XCTAssertEqual(HandGesture.scissors.title(gameMode: false), "Peace")
+    }
+
+    func testFlickerDoesNotChangeGesture() {
+        var s = GestureStabilizer(requiredFrames: 3)
+        XCTAssertNil(s.update(.rock)); XCTAssertNil(s.update(.rock))
+        XCTAssertEqual(s.update(.rock), .rock)
+        XCTAssertEqual(s.update(.paper), .rock)
+        XCTAssertEqual(s.update(.rock), .rock)
+        for _ in 0..<3 { _ = s.update(nil) }
+        XCTAssertNil(s.current)
+    }
+}

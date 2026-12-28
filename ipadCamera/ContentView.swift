@@ -1,0 +1,131 @@
+import SwiftUI
+
+struct ContentView: View {
+    @StateObject private var camera = CameraModel()
+    @AppStorage("gameMode") private var gameMode = true
+    @Environment(\.scenePhase) private var scenePhase
+
+    var body: some View {
+        ZStack {
+            Color.black
+            CameraPreview(camera: camera)
+            HandOverlay(points: camera.landmarks, frameSize: camera.frameSize)
+            if let pointer = camera.pointer { PointerView(pointer: pointer, frameSize: camera.frameSize) }
+        }
+        .ignoresSafeArea()
+        .overlay(alignment: .top) { controls }
+        .overlay(alignment: .bottom) { result }
+        .overlay { problem }
+        .onAppear {
+            UIApplication.shared.isIdleTimerDisabled = true
+            camera.start()
+        }
+        .onChange(of: scenePhase) { phase in
+            if phase == .active { camera.start() }
+            if phase == .background { camera.stop() }
+        }
+    }
+
+    private var controls: some View {
+        HStack {
+            Picker("✌️ means", selection: $gameMode) {
+                Text("✌️ Scissors").tag(true)
+                Text("✌️ Peace").tag(false)
+            }
+            .pickerStyle(.segmented)
+            .frame(maxWidth: 280)
+            Spacer()
+            Button { camera.flipCamera() } label: {
+                Image(systemName: "arrow.triangle.2.circlepath.camera").font(.title2).padding(12)
+            }
+            .background(.thinMaterial, in: Circle())
+            .accessibilityLabel("Switch camera")
+        }
+        .padding()
+    }
+
+    private var result: some View {
+        HStack(spacing: 16) {
+            if let gesture = camera.gesture {
+                Text(gesture.emoji).font(.system(size: 72))
+                Text(gesture.title(gameMode: gameMode)).font(.largeTitle.bold())
+            } else {
+                Text("Show your hand").font(.title2)
+            }
+        }
+        .padding(.horizontal, 32)
+        .padding(.vertical, 16)
+        .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 24))
+        .padding(.bottom, 32)
+    }
+
+    @ViewBuilder private var problem: some View {
+        if camera.permissionDenied {
+            VStack(spacing: 16) {
+                Text("Camera access is off").font(.title2.bold())
+                Button("Open Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding(32)
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+        } else if let message = camera.message {
+            Text(message)
+                .padding(24)
+                .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 24))
+                .padding()
+        }
+    }
+}
+
+/// Draws the 21 hand points, using the same aspect-fill crop as the preview.
+struct HandOverlay: View {
+    let points: [CGPoint]
+    let frameSize: CGSize
+
+    private static let bones = [(0, 1), (1, 2), (2, 3), (3, 4), (0, 5), (5, 6), (6, 7), (7, 8),
+                                (5, 9), (9, 10), (10, 11), (11, 12), (9, 13), (13, 14), (14, 15), (15, 16),
+                                (13, 17), (0, 17), (17, 18), (18, 19), (19, 20)]
+
+    var body: some View {
+        Canvas { context, size in
+            guard points.count == 21, frameSize.width > 0, frameSize.height > 0 else { return }
+            let placed = points.map { Pointing.viewPoint($0, frameSize: frameSize, in: size) }
+            var lines = Path()
+            for (a, b) in Self.bones {
+                lines.move(to: placed[a])
+                lines.addLine(to: placed[b])
+            }
+            context.stroke(lines, with: .color(.green), lineWidth: 4)
+            for p in placed {
+                context.fill(Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12)), with: .color(.white))
+            }
+        }
+        .allowsHitTesting(false)
+    }
+}
+
+/// A cursor at the index fingertip with its position in screen points (0, 0 is top left).
+struct PointerView: View {
+    let pointer: CGPoint
+    let frameSize: CGSize
+
+    var body: some View {
+        GeometryReader { geo in
+            let p = Pointing.viewPoint(pointer, frameSize: frameSize, in: geo.size)
+            Circle()
+                .strokeBorder(.yellow, lineWidth: 5)
+                .frame(width: 48, height: 48)
+                .position(p)
+            Text(verbatim: "x \(Int(p.x))  y \(Int(p.y))")
+                .font(.title3.monospacedDigit().bold())
+                .padding(8)
+                .background(.thinMaterial, in: Capsule())
+                // Keep the label on screen near the edges.
+                .position(x: min(max(p.x, 80), max(80, geo.size.width - 80)),
+                          y: p.y > 100 ? p.y - 52 : p.y + 52)
+        }
+        .allowsHitTesting(false)
+    }
+}
