@@ -1,0 +1,78 @@
+# Finger Pose UI/UX Example
+
+An example iPad app that uses hand gestures as an interface. It recognizes hand shapes from the live camera, tracks your index fingertip as a cursor, and lets you press on-screen buttons with a pinch.
+
+It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Everything runs on the device; no video is sent anywhere.
+
+## Gestures
+
+| Gesture | Result |
+|---|---|
+| ✋ Open hand | Paper |
+| ✊ Fist | Rock |
+| ✌️ Two fingers | Scissors or Peace (same hand shape, so a switch in the app picks the name) |
+| 👍 Thumb up | Thumbs up |
+| ☝️ Index finger, any direction | Shows a cursor at the fingertip with its screen coordinates |
+| 🤏 Thumb to index fingertip, while pointing | Clicks the button under the cursor |
+
+## Requirements
+
+- An iPad or iPhone with iOS/iPadOS 15 or later. The simulator has no camera, so it can only run the tests.
+- Xcode and [CocoaPods](https://cocoapods.org)
+
+Developed with Xcode 26.6 and run on an iPad (7th generation) with iPadOS 18.7.
+
+## Setup
+
+```sh
+git clone https://github.com/northwindapps/fingerPoseUIUX-example.git
+cd fingerPoseUIUX-example
+pod install
+open ipadCamera.xcworkspace
+```
+
+In Xcode:
+
+1. Select the **ipadCamera** target, open **Signing & Capabilities**, and choose your own team.
+2. Change the bundle identifier to one of your own.
+3. Select your device, press **Run**, and allow camera access.
+
+Open the `.xcworkspace`, not the `.xcodeproj`.
+
+## How it works
+
+1. `CameraModel` sends upright 720p camera frames to MediaPipe, which returns a gesture label and 21 hand points. Late frames are dropped so delay does not build up.
+2. `Pointing` checks whether only the index finger is extended. MediaPipe's own label covers pointing up only; this check works in any direction.
+3. `GestureStabilizer` accepts a gesture only after it repeats for several frames, which stops flicker.
+4. `PinchDetector` measures the gap between thumb and index fingertips relative to palm size. The cursor freezes as the fingers close, so the click lands where you aimed. A held pinch clicks once, and a fist is ignored.
+
+The cursor shows where the fingertip appears in the camera picture, not the spot on the screen that the finger is aimed at. Coordinates are in screen points, with (0, 0) at the top left.
+
+## Tuning
+
+| Setting | File | Default | Effect |
+|---|---|---|---|
+| `minimumScore` | `HandGesture.swift` | 0.5 | Raise it to reject uncertain gestures |
+| `requiredFrames` | `HandGesture.swift` | 5 | Lower it for a faster response, raise it for less flicker |
+| `closeGap` | `Pinch.swift` | 0.25 | Raise it if pinches are missed, lower it if it clicks by accident |
+| `openGap` | `Pinch.swift` | 0.35 | How far the fingers must open before the next click |
+
+## Adding a clickable button
+
+1. Add a case to `AirTarget`.
+2. In `ContentView`, add `.overlay { outline(.yourCase, hovered: hovered) }` to the button.
+3. Handle the case in `press(_:)`.
+
+## Known limits
+
+- One hand at a time.
+- Pointing straight at the camera is unreliable, because the finger looks short and the thumb and index finger can appear to touch.
+- Pinch logic is tested with simulated values only, not with photos of real pinches.
+
+## Tests
+
+Press **Cmd-U** in Xcode with a simulator selected. The tests run the recognizer on sample photos and check the pointing, pinch and click logic.
+
+## Credits
+
+The hand gesture model (`gesture_recognizer.task`) and the sample photos in the tests come from Google's [MediaPipe](https://github.com/google-ai-edge/mediapipe) project.
