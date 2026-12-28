@@ -8,6 +8,10 @@ final class GestureTests: XCTestCase {
         let photo = rotate(try XCTUnwrap(UIImage(contentsOfFile: path)), quarterTurns: quarterTurns)
         let result = try RecognizerFactory.make(mode: .image).recognize(image: MPImage(uiImage: photo))
         let gesture = result.handGesture(frameSize: photo.size)
+        // None of the sample photos shows a pinch, so none may count as one.
+        let pinch = try XCTUnwrap(PinchReading(points: result.handPoints, frameSize: photo.size))
+        print("PINCH \(name) turn \(quarterTurns): gap \(pinch.gap) curled \(pinch.indexCurled)")
+        XCTAssertFalse(pinch.isClosing, "\(name) looks like a pinch")
         let top = result.gestures.first?.first
         print("PHOTO \(name) turn \(quarterTurns): \(top?.categoryName ?? "no hand") \(top?.score ?? 0) -> \(gesture?.rawValue ?? "nil")")
         return gesture
@@ -40,6 +44,29 @@ final class GestureTests: XCTestCase {
     func testScissorsPhoto() throws { XCTAssertEqual(try recognize("victory"), .scissors) }
     func testThumbPhoto() throws { XCTAssertEqual(try recognize("thumb_up"), .thumbsUp) }
     func testPaperPhoto() throws { XCTAssertEqual(try recognize("open_palm"), .paper) }
+
+    func testOnePinchIsOneClick() {
+        var d = PinchDetector()
+        func feed(_ gaps: [CGFloat]) -> Int {
+            gaps.filter { d.update(PinchReading(gap: $0, indexCurled: false)) }.count
+        }
+        XCTAssertEqual(feed([0.9, 0.2, 0.9]), 0, "a single noisy frame is not a click")
+        XCTAssertEqual(feed([0.2, 0.1, 0.1, 0.3, 0.1, 0.1]), 1, "holding or wobbling clicks once")
+        XCTAssertEqual(feed([0.6, 0.2, 0.1]), 1, "opening allows another click")
+    }
+
+    func testFistNeverClicks() {
+        var d = PinchDetector()
+        for _ in 0..<10 { XCTAssertFalse(d.update(PinchReading(gap: 0.1, indexCurled: true))) }
+    }
+
+    func testClickFindsNearestTarget() {
+        let frames: [AirTarget: CGRect] = [.scissors: CGRect(x: 0, y: 0, width: 100, height: 40),
+                                           .peace: CGRect(x: 100, y: 0, width: 100, height: 40)]
+        XCTAssertEqual(AirTarget.hit(CGPoint(x: 90, y: 20), in: frames), .scissors)
+        XCTAssertEqual(AirTarget.hit(CGPoint(x: 110, y: 55), in: frames), .peace)
+        XCTAssertNil(AirTarget.hit(CGPoint(x: 100, y: 200), in: frames))
+    }
 
     func testLowScoreIsIgnored() {
         XCTAssertNil(HandGesture(label: "Victory", score: 0.4))

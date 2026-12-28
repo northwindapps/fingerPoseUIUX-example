@@ -4,18 +4,30 @@ struct ContentView: View {
     @StateObject private var camera = CameraModel()
     @AppStorage("gameMode") private var gameMode = true
     @Environment(\.scenePhase) private var scenePhase
+    @State private var targets: [AirTarget: CGRect] = [:]
+    @State private var screen = CGSize.zero
 
     var body: some View {
         ZStack {
             Color.black
             CameraPreview(camera: camera)
             HandOverlay(points: camera.landmarks, frameSize: camera.frameSize)
-            if let pointer = camera.pointer { PointerView(pointer: pointer, frameSize: camera.frameSize) }
+            if let pointer = camera.pointer { PointerView(pointer: pointer, frameSize: camera.frameSize, isPinching: camera.isPinching) }
+            GeometryReader { geo in
+                Color.clear
+                    .onAppear { screen = geo.size }
+                    .onChange(of: geo.size) { screen = $0 }
+            }
+            .allowsHitTesting(false)
         }
         .ignoresSafeArea()
         .overlay(alignment: .top) { controls }
         .overlay(alignment: .bottom) { result }
         .overlay { problem }
+        .onPreferenceChange(AirTargetFrames.self) { targets = $0 }
+        .onChange(of: camera.click) { click in
+            if let click, let target = target(at: click.point) { press(target) }
+        }
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             camera.start()
@@ -26,7 +38,32 @@ struct ContentView: View {
         }
     }
 
+    private func target(at point: CGPoint) -> AirTarget? {
+        AirTarget.hit(Pointing.viewPoint(point, frameSize: camera.frameSize, in: screen), in: targets)
+    }
+
+    private func press(_ target: AirTarget) {
+        switch target {
+        case .scissors: gameMode = true
+        case .peace: gameMode = false
+        case .switchCamera: camera.flipCamera()
+        }
+    }
+
+    private func outline(_ target: AirTarget, hovered: AirTarget?) -> some View {
+        RoundedRectangle(cornerRadius: 12)
+            .strokeBorder(.yellow, lineWidth: hovered == target ? 4 : 0)
+            .padding(-6)
+            .airTarget(target)
+            .allowsHitTesting(false)
+    }
+
     private var controls: some View {
+        let hovered = camera.pointer.flatMap { target(at: $0) }
+        return controlRow(hovered: hovered)
+    }
+
+    private func controlRow(hovered: AirTarget?) -> some View {
         HStack {
             Picker("✌️ means", selection: $gameMode) {
                 Text("✌️ Scissors").tag(true)
@@ -34,12 +71,19 @@ struct ContentView: View {
             }
             .pickerStyle(.segmented)
             .frame(maxWidth: 280)
+            .overlay {
+                HStack(spacing: 0) {
+                    outline(.scissors, hovered: hovered)
+                    outline(.peace, hovered: hovered)
+                }
+            }
             Spacer()
             Button { camera.flipCamera() } label: {
                 Image(systemName: "arrow.triangle.2.circlepath.camera").font(.title2).padding(12)
             }
             .background(.thinMaterial, in: Circle())
             .accessibilityLabel("Switch camera")
+            .overlay { outline(.switchCamera, hovered: hovered) }
         }
         .padding()
     }
@@ -110,13 +154,17 @@ struct HandOverlay: View {
 struct PointerView: View {
     let pointer: CGPoint
     let frameSize: CGSize
+    let isPinching: Bool
 
     var body: some View {
         GeometryReader { geo in
             let p = Pointing.viewPoint(pointer, frameSize: frameSize, in: geo.size)
             Circle()
-                .strokeBorder(.yellow, lineWidth: 5)
+                .strokeBorder(isPinching ? .green : .yellow, lineWidth: 5)
+                .background(Circle().fill(.green.opacity(isPinching ? 0.6 : 0)))
                 .frame(width: 48, height: 48)
+                .scaleEffect(isPinching ? 0.7 : 1)
+                .animation(.easeOut(duration: 0.12), value: isPinching)
                 .position(p)
             Text(verbatim: "x \(Int(p.x))  y \(Int(p.y))")
                 .font(.title3.monospacedDigit().bold())

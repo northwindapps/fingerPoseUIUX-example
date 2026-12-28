@@ -2,11 +2,19 @@ import AVFoundation
 import MediaPipeTasksVision
 import UIKit
 
+/// One pinch. `id` makes repeated clicks at the same spot distinct.
+struct AirClick: Equatable {
+    let id: Int
+    let point: CGPoint   // 0...1 in the upright frame
+}
+
 final class CameraModel: NSObject, ObservableObject {
     // Published values are only changed on the main thread.
     @Published private(set) var gesture: HandGesture?
     @Published private(set) var landmarks: [CGPoint] = []   // 0...1 in the upright frame
     @Published private(set) var pointer: CGPoint?           // smoothed index fingertip, while pointing
+    @Published private(set) var isPinching = false
+    @Published private(set) var click: AirClick?
     @Published private(set) var frameSize = CGSize(width: 1280, height: 720)
     @Published private(set) var message: String?
     @Published private(set) var permissionDenied = false
@@ -17,6 +25,7 @@ final class CameraModel: NSObject, ObservableObject {
     private let output = AVCaptureVideoDataOutput()
     private var stabilizer = GestureStabilizer()
     private var smoother = PointSmoother()
+    private var pinch = PinchDetector()
 
     // Used only on `queue`.
     private var recognizer: GestureRecognizer?
@@ -124,6 +133,7 @@ final class CameraModel: NSObject, ObservableObject {
         landmarks = []
         pointer = nil
         smoother.reset()
+        isPinching = false
     }
 }
 
@@ -149,6 +159,16 @@ extension CameraModel: GestureRecognizerLiveStreamDelegate {
         DispatchQueue.main.async {
             let reading = result?.handGesture(frameSize: self.frameSize)
             self.landmarks = points
+            if let hand = PinchReading(points: points, frameSize: self.frameSize) {
+                let clicked = self.pinch.update(hand)
+                if let pointer = self.pointer, hand.isClosing {
+                    // Keep the cursor and gesture as they were until the fingers open.
+                    if clicked { self.click = AirClick(id: (self.click?.id ?? 0) + 1, point: pointer) }
+                    if self.isPinching != self.pinch.isDown { self.isPinching = self.pinch.isDown }
+                    return
+                }
+            }
+            if self.isPinching { self.isPinching = false }
             let stable = self.stabilizer.update(reading)
             if self.gesture != stable { self.gesture = stable }
             if stable == .pointing, points.count == 21 {
