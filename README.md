@@ -76,3 +76,7 @@ Press **Cmd-U** in Xcode with a simulator selected. The tests run the recognizer
 ## Credits
 
 The hand gesture model (`gesture_recognizer.task`) and the sample photos in the tests come from Google's [MediaPipe](https://github.com/google-ai-edge/mediapipe) project.
+
+## License
+
+The code is under the [MIT License](LICENSE). The MediaPipe model and sample photos are Google's and are not covered by it.
