@@ -1,9 +1,10 @@
 import SwiftUI
 
+/// Free play with every gesture.
 struct ContentView: View {
-    @StateObject private var camera = CameraModel()
+    @ObservedObject var camera: CameraModel
+    let close: () -> Void
     @AppStorage("gameMode") private var gameMode = true
-    @Environment(\.scenePhase) private var scenePhase
     @State private var targets: [AirTarget: CGRect] = [:]
     @State private var screen = CGSize.zero
     @State private var board = CardBoard()
@@ -26,7 +27,7 @@ struct ContentView: View {
         .overlay(alignment: .top) { controls }
         .overlay(alignment: .bottom) { result }
         .overlay { problem }
-        .onPreferenceChange(AirTargetFrames.self) { targets = $0 }
+        .onPreferenceChange(AirTargetFrames<AirTarget>.self) { targets = $0 }
         .onChange(of: camera.click) { click in
             guard let click else { return }
             if let target = target(at: click.point) {
@@ -39,14 +40,6 @@ struct ContentView: View {
             if let pointer { board.drag(to: screenPoint(pointer), in: screen) }
         }
         .onChange(of: camera.isPinching) { if !$0 { board.drop() } }
-        .onAppear {
-            UIApplication.shared.isIdleTimerDisabled = true
-            camera.start()
-        }
-        .onChange(of: scenePhase) { phase in
-            if phase == .active { camera.start() }
-            if phase == .background { camera.stop() }
-        }
     }
 
     private func target(at point: CGPoint) -> AirTarget? {
@@ -67,6 +60,7 @@ struct ContentView: View {
         case .scissors: gameMode = true
         case .peace: gameMode = false
         case .switchCamera: camera.flipCamera()
+        case .checklist: close()
         }
     }
 
@@ -98,6 +92,11 @@ struct ContentView: View {
                 }
             }
             Spacer()
+            Button("Checklist", action: close)
+                .padding(12)
+                .background(.thinMaterial, in: Capsule())
+                .overlay { outline(.checklist, hovered: hovered) }
+                .padding(.trailing, 24)
             Button { camera.flipCamera() } label: {
                 Image(systemName: "arrow.triangle.2.circlepath.camera").font(.title2).padding(12)
             }
@@ -175,6 +174,7 @@ struct PointerView: View {
     let pointer: CGPoint
     let frameSize: CGSize
     let isPinching: Bool
+    var showsCoordinates = true
 
     var body: some View {
         GeometryReader { geo in
@@ -186,13 +186,13 @@ struct PointerView: View {
                 .scaleEffect(isPinching ? 0.7 : 1)
                 .animation(.easeOut(duration: 0.12), value: isPinching)
                 .position(p)
-            Text(verbatim: "x \(Int(p.x))  y \(Int(p.y))")
+            if showsCoordinates { Text(verbatim: "x \(Int(p.x))  y \(Int(p.y))")
                 .font(.title3.monospacedDigit().bold())
                 .padding(8)
                 .background(.thinMaterial, in: Capsule())
                 // Keep the label on screen near the edges.
                 .position(x: min(max(p.x, 80), max(80, geo.size.width - 80)),
-                          y: p.y > 100 ? p.y - 52 : p.y + 52)
+                          y: p.y > 100 ? p.y - 52 : p.y + 52) }
         }
         .allowsHitTesting(false)
     }

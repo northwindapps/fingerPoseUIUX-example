@@ -1,8 +1,8 @@
 import SwiftUI
 
-/// Everything on screen that can be clicked with a pinch.
+/// Everything in the playground that can be clicked with a pinch.
 enum AirTarget: Hashable {
-    case scissors, peace, switchCamera
+    case scissors, peace, switchCamera, checklist
 
     /// The target under `point`, allowing some slack because aiming in the air is imprecise.
     static func hit<Key: Hashable>(_ point: CGPoint, in frames: [Key: CGRect], slack: CGFloat = 24) -> Key? {
@@ -13,17 +13,17 @@ enum AirTarget: Hashable {
     }
 }
 
-struct AirTargetFrames: PreferenceKey {
-    static let defaultValue: [AirTarget: CGRect] = [:]
-    static func reduce(value: inout [AirTarget: CGRect], nextValue: () -> [AirTarget: CGRect]) {
+struct AirTargetFrames<Key: Hashable>: PreferenceKey {
+    static var defaultValue: [Key: CGRect] { [:] }
+    static func reduce(value: inout [Key: CGRect], nextValue: () -> [Key: CGRect]) {
         value.merge(nextValue()) { $1 }
     }
 }
 
 extension View {
-    func airTarget(_ target: AirTarget) -> some View {
+    func airTarget<Key: Hashable>(_ target: Key) -> some View {
         background(GeometryReader { geo in
-            Color.clear.preference(key: AirTargetFrames.self, value: [target: geo.frame(in: .global)])
+            Color.clear.preference(key: AirTargetFrames<Key>.self, value: [target: geo.frame(in: .global)])
         })
     }
 }

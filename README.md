@@ -4,7 +4,20 @@ An example iPad app that uses hand gestures as an interface. It recognizes hand 
 
 It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Everything runs on the device; no video is sent anywhere.
 
-## Gestures
+The app opens on a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. A **gesture playground** for trying every gesture is linked from the start screen.
+
+## Inspection checklist
+
+- One question per screen with large buttons, then a review page where any answer can be changed.
+- Hold 👍 for one second to answer OK or save a number. The thumb must be released before it can answer again.
+- Point and pinch to press any button. "Not OK" asks for a reason.
+- For numbers, pinch the value and slide sideways, or press − and +. Nothing can be saved until a value is set.
+- Hold ✋ for 1.5 seconds to pause gestures while working, and again to resume.
+- Progress is saved on the device after every answer. Finishing writes a CSV, which you can share or find in the Files app.
+
+The checks and limits are samples, not a real inspection standard. Edit `ChecklistItem.all` in `Inspection.swift` to use your own.
+
+## Playground gestures
 
 | Gesture | Result |
 |---|---|
@@ -59,7 +72,7 @@ The cursor shows where the fingertip appears in the camera picture, not the spot
 | `closeGap` | `Pinch.swift` | 0.25 | Raise it if pinches are missed, lower it if it clicks by accident |
 | `openGap` | `Pinch.swift` | 0.35 | How far the fingers must open before the next click |
 
-## Adding a clickable button
+## Adding a clickable button to the playground
 
 1. Add a case to `AirTarget`.
 2. In `ContentView`, add `.overlay { outline(.yourCase, hovered: hovered) }` to the button.
@@ -68,12 +81,14 @@ The cursor shows where the fingertip appears in the camera picture, not the spot
 ## Known limits
 
 - One hand at a time.
+- Gloves have not been tested.
+- In landscape, the review page may need scrolling, which works by touch only.
 - Pointing straight at the camera is unreliable, because the finger looks short and the thumb and index finger can appear to touch.
 - Pinch and drag work well in hands-on use on an iPad (7th generation), but the automated tests cover them with simulated values only.
 
 ## Tests
 
-Press **Cmd-U** in Xcode with a simulator selected. The tests run the recognizer on sample photos and check the pointing, pinch, click and drag logic.
+Press **Cmd-U** in Xcode with a simulator selected. The tests run the recognizer on sample photos and check the pointing, pinch, click, drag and checklist logic.
 
 ## Credits
 
