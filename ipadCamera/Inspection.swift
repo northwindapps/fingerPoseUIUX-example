@@ -45,9 +45,10 @@ enum Answer: Codable, Equatable {
 
 /// One inspection and where the user is in it: one question per step, then a review of everything.
 struct Inspection: Codable, Equatable {
-    enum Step: Codable, Equatable { case start, question(Int), reason(Int), review, done }
+    enum Step: Codable, Equatable { case start, question(Int), reason(Int), note, review, done }
 
     var vehicle = ""
+    var note: String?   // optional, so inspections saved by older versions still open
     private(set) var startedAt = Date()
     private(set) var answers: [String: Answer] = [:]
     private(set) var step = Step.start
@@ -77,9 +78,11 @@ struct Inspection: Codable, Equatable {
         default: return
         }
         answers[items[index].id] = answer
-        if editing || index + 1 == items.count {
+        if editing {
             editing = false
             step = .review
+        } else if index + 1 == items.count {
+            step = .note
         } else {
             step = .question(index + 1)
         }
@@ -95,12 +98,26 @@ struct Inspection: Codable, Equatable {
         step = .question(index)
     }
 
+    mutating func editNote() {
+        guard step == .review else { return }
+        editing = true
+        step = .note
+    }
+
+    mutating func finishNote() {
+        guard step == .note else { return }
+        editing = false
+        step = .review
+    }
+
     mutating func back() {
         switch step {
         case .question(let i):
             if editing { editing = false; step = .review } else { step = i == 0 ? .start : .question(i - 1) }
         case .reason(let i): step = .question(i)
-        case .review: step = .question(items.count - 1)
+        case .note:
+            if editing { editing = false; step = .review } else { step = .question(items.count - 1) }
+        case .review: step = .note
         case .start, .done: break
         }
     }
@@ -133,6 +150,9 @@ struct Inspection: Codable, Equatable {
             let s = summary(item)
             rows.append([vehicle, date.string(from: startedAt), item.title, s.result, s.value,
                          s.value.isEmpty ? "" : item.number?.unit ?? "", s.note])
+        }
+        if let note, !note.isEmpty {
+            rows.append([vehicle, date.string(from: startedAt), "Notes", "", "", "", note])
         }
         let lines = rows.map { $0.map { "\"" + $0.replacingOccurrences(of: "\"", with: "\"\"") + "\"" }.joined(separator: ",") }
         // The byte order mark makes Excel read non-English text correctly.

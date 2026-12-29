@@ -4,7 +4,8 @@ import SwiftUI
 enum ChecklistTarget: Hashable {
     case begin, ok, notOK, notApplicable, reason(String)
     case minus, plus, dial, confirm
-    case back, edit(Int), finish, restart
+    case mic, language, clearNote, saveNote
+    case back, edit(Int), editNote, finish, restart
 }
 
 struct ChecklistView: View {
@@ -12,6 +13,8 @@ struct ChecklistView: View {
     let openPlayground: () -> Void
 
     @StateObject private var store = InspectionStore()
+    @StateObject private var speech = SpeechModel()
+    @AppStorage("speechLanguage") private var language = Locale.current.languageCode == "ja" ? "ja-JP" : "en-US"
     @Environment(\.scenePhase) private var scenePhase
     @State private var targets: [ChecklistTarget: CGRect] = [:]
     @State private var screen = CGSize.zero
@@ -23,7 +26,6 @@ struct ChecklistView: View {
 
     private struct Scrub { let x: CGFloat; let value: Double }
     private static let pointsPerStep: CGFloat = 8
-    private let clock = Timer.publish(every: 0.05, on: .main, in: .common).autoconnect()
 
     var body: some View {
         VStack(spacing: 24) {
@@ -39,7 +41,7 @@ struct ChecklistView: View {
         .overlay { pointerLayer.ignoresSafeArea() }
         .overlay { holdRing }
         .onPreferenceChange(AirTargetFrames<ChecklistTarget>.self) { targets = $0 }
-        .onReceive(clock) { _ in checkHolds() }
+        .onTick(every: 0.05) { checkHolds() }
         .onChange(of: camera.click) { click in
             guard let click, !paused else { return }
             let point = screenPoint(click.point)
@@ -50,6 +52,10 @@ struct ChecklistView: View {
             if let pointer { moveScrub(to: screenPoint(pointer).x) }
         }
         .onChange(of: camera.isPinching) { if !$0 { scrub = nil } }
+        .onChange(of: speech.text) { if store.inspection.step == .note { store.inspection.note = $0 } }
+        .onChange(of: store.inspection.step) { if $0 != .note { speech.cancel() } }
+        .onChange(of: scenePhase) { if $0 == .background { speech.stop() } }
+        .onDisappear { speech.cancel() }
         .sheet(isPresented: $sharing) {
             if let url = store.exported { ShareSheet(url: url) }
         }
@@ -73,6 +79,7 @@ struct ChecklistView: View {
 
     /// What holding a thumb up does on this screen.
     private var thumbTarget: ChecklistTarget? {
+        if store.inspection.step == .note { return .saveNote }
         guard case .question = store.inspection.step, let item = store.item else { return nil }
         if item.number == nil { return .ok }
         return store.draft == nil ? nil : .confirm
@@ -91,6 +98,15 @@ struct ChecklistView: View {
         case .confirm:
             guard let value = store.draft else { return }
             store.update { $0.answer(.number(value)) }
+        case .mic: if speech.isListening { speech.stop() } else { speech.start(language: language) }
+        case .language:
+            speech.cancel()
+            language = language == "ja-JP" ? "en-US" : "ja-JP"
+        case .clearNote:
+            speech.cancel()
+            speech.text = ""
+        case .saveNote: store.update { $0.finishNote() }
+        case .editNote: store.update { $0.editNote() }
         case .back: store.update { $0.back() }
         case .edit(let i): store.update { $0.edit(i) }
         case .finish: store.finish()
@@ -132,6 +148,7 @@ struct ChecklistView: View {
         case .start: startScreen
         case .question: if let item = store.item { question(item) }
         case .reason: if let item = store.item { reasons(item) }
+        case .note: note
         case .review: review
         case .done: done
         }
@@ -205,41 +222,82 @@ struct ChecklistView: View {
         .frame(maxWidth: 800)
     }
 
+    private var note: some View {
+        VStack(spacing: 28) {
+            title("Notes", speech.isListening ? "Listening…" : "Press the microphone and speak")
+            Group {
+                if speech.isListening {
+                    ScrollView {
+                        Text(speech.text.isEmpty ? "…" : speech.text)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(8)
+                    }
+                } else {
+                    TextEditor(text: $speech.text)   // touch to correct a misheard word
+                }
+            }
+            .font(.title)
+            .padding(16)
+            .frame(height: 220)
+            .overlay {
+                RoundedRectangle(cornerRadius: 24)
+                    .strokeBorder(speech.isListening ? Color.red : .gray, lineWidth: speech.isListening ? 5 : 1)
+            }
+            button(speech.isListening ? "■ Stop" : "🎤 Speak", .mic, tint: .red, height: 150)
+            HStack(spacing: 32) {
+                button(language == "ja-JP" ? "日本語" : "English", .language, tint: .blue)
+                button("Clear", .clearNote, tint: .gray)
+                button("👍 Next", .saveNote, tint: .green)
+            }
+            Text(speech.problem ?? (SpeechModel.isOnDevice(language)
+                 ? "Speech is recognized on this device."
+                 : "Speech is sent to Apple to be recognized. Avoid private details."))
+                .font(.headline)
+                .foregroundColor(speech.problem == nil ? .secondary : .orange)
+        }
+        .frame(maxWidth: 800)
+        .onAppear { speech.text = store.inspection.note ?? "" }
+    }
+
     private var review: some View {
         VStack(spacing: 16) {
             title("Check your answers", "Press a row to change it")
             ScrollView {
                 VStack(spacing: 8) {
-                    ForEach(Array(ChecklistItem.all.enumerated()), id: \.element.id) { reviewRow($0, $1) }
+                    ForEach(Array(ChecklistItem.all.enumerated()), id: \.element.id) { index, item in
+                        let s = store.inspection.summary(item)
+                        let value = s.value.isEmpty ? "" : "\(s.value) \(item.number?.unit ?? "")"
+                        reviewRow(item.title, [value, s.note].filter { !$0.isEmpty }.joined(separator: " · "),
+                                  s.result, .edit(index))
+                    }
+                    reviewRow("Notes", store.inspection.note ?? "", "", .editNote)
                 }
                 .padding(4)
             }
-            .frame(maxHeight: 520)
+            .frame(maxHeight: 548)
             button("Finish and save", .finish, tint: .green, height: 90)
         }
         .frame(maxWidth: 800)
     }
 
-    private func reviewRow(_ index: Int, _ item: ChecklistItem) -> some View {
-        let s = store.inspection.summary(item)
-        let value = s.value.isEmpty ? "" : "\(s.value) \(item.number?.unit ?? "")"
-        return Button { press(.edit(index)) } label: {
+    private func reviewRow(_ name: String, _ detail: String, _ result: String, _ target: ChecklistTarget) -> some View {
+        Button { press(target) } label: {
             HStack {
-                Text(item.title)
+                Text(name)
                 Spacer()
-                Text([value, s.note].filter { !$0.isEmpty }.joined(separator: " · ")).foregroundStyle(.secondary)
-                Text(s.result).bold().foregroundColor(s.result == "Not OK" ? .red : s.result == "OK" ? .green : .primary)
+                Text(detail).foregroundStyle(.secondary)
+                Text(result).bold().foregroundColor(result == "Not OK" ? .red : result == "OK" ? .green : .primary)
                     .frame(width: 110, alignment: .trailing)
             }
             .font(.title3)
             .lineLimit(1)
             .padding(.horizontal, 20)
-            .frame(height: 56)
+            .frame(height: 52)
             .background(.thinMaterial, in: RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
-        .overlay { outline(.edit(index)) }
-        .airTarget(ChecklistTarget.edit(index))
+        .overlay { outline(target) }
+        .airTarget(target)
     }
 
     private var done: some View {
@@ -267,7 +325,7 @@ struct ChecklistView: View {
                 button("Back", .back, tint: .gray, height: 72).frame(width: 150)
                 ProgressView(value: Double(i), total: Double(ChecklistItem.all.count)).tint(.green).scaleEffect(y: 3)
                 Text("\(i + 1) of \(ChecklistItem.all.count)").font(.title2.monospacedDigit().bold())
-            case .review:
+            case .note, .review:
                 button("Back", .back, tint: .gray, height: 72).frame(width: 150)
                 Spacer()
                 Text(store.inspection.vehicle).font(.title2).lineLimit(1)

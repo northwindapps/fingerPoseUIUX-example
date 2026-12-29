@@ -18,6 +18,8 @@ final class InspectionTests: XCTestCase {
         for item in ChecklistItem.all {
             store.update { $0.answer(item.number == nil ? .ok : .number(item.id == "tread" ? 1.5 : 220)) }
         }
+        XCTAssertEqual(store.inspection.step, .note)
+        store.update { $0.finishNote() }
     }
 
     func testAnsweringEverythingLeadsToReview() {
@@ -86,13 +88,46 @@ final class InspectionTests: XCTestCase {
         let store = makeStore()
         store.inspection.vehicle = "軽トラ \"A\", 2"
         answerAll(store)
+        store.inspection.note = "左前タイヤ, \"worn\""
         store.finish()
         XCTAssertEqual(store.inspection.step, .done)
         let text = try String(contentsOf: XCTUnwrap(store.exported), encoding: .utf8)
         XCTAssertTrue(text.contains("\"軽トラ \"\"A\"\", 2\""))
         XCTAssertTrue(text.contains("\"Tire tread depth\",\"Not OK\",\"1.5\",\"mm\",\"Below 1.6 mm\""))
-        XCTAssertEqual(text.components(separatedBy: "\r\n").count, ChecklistItem.all.count + 2)
+        XCTAssertEqual(text.components(separatedBy: "\r\n").count, ChecklistItem.all.count + 3)
+        XCTAssertTrue(text.contains("\"Notes\",\"\",\"\",\"\",\"左前タイヤ, \"\"worn\"\"\""))
         XCTAssertEqual(makeStore().inspection.step, .start, "a finished inspection is not reopened")
+    }
+
+    func testNoteCanBeEditedFromReview() {
+        let store = makeStore()
+        answerAll(store)
+        store.update { $0.editNote() }
+        XCTAssertEqual(store.inspection.step, .note)
+        store.inspection.note = "Check again Friday"
+        XCTAssertEqual(makeStore().inspection.note, "Check again Friday", "notes are saved while speaking")
+        store.update { $0.back() }
+        XCTAssertEqual(store.inspection.step, .review)
+    }
+
+    func testInspectionSavedBeforeNotesStillOpens() throws {
+        let old = #"{"vehicle":"Van 7","startedAt":0,"editing":false,"answers":{"oil":{"ok":{}}},"step":{"question":{"_0":1}}}"#
+        try Data(old.utf8).write(to: folder.appendingPathComponent("inspection.json"))
+        XCTAssertEqual(makeStore().inspection.step, .question(1))
+        XCTAssertEqual(makeStore().inspection.vehicle, "Van 7")
+    }
+
+    func testTranscriptKeepsTextAcrossPauses() {
+        var t = TranscriptBuilder(existing: "First.")
+        t.update("left", endsSegment: false)
+        t.update("left tire worn", endsSegment: true)
+        XCTAssertEqual(t.text, "First. left tire worn")
+        t.update("order", endsSegment: false)          // started over after a pause
+        t.update("order a new one", endsSegment: true)
+        XCTAssertEqual(t.text, "First. left tire worn order a new one")
+        t.update("order a new one today", endsSegment: true)   // continued instead
+        t.update("", endsSegment: true)
+        XCTAssertEqual(t.text, "First. left tire worn order a new one today")
     }
 
     func testHoldFiresOnceUntilReleased() {

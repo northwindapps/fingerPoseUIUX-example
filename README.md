@@ -2,7 +2,7 @@
 
 An example iPad app that uses hand gestures as an interface. It recognizes hand shapes from the live camera, tracks your index fingertip as a cursor, and lets you press on-screen buttons and drag cards with a pinch.
 
-It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Everything runs on the device; no video is sent anywhere.
+It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Hand tracking runs on the device and no video is sent anywhere. Voice notes are the exception: see [Voice notes](#voice-notes).
 
 The app opens on a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. A **gesture playground** for trying every gesture is linked from the start screen.
 
@@ -16,6 +16,12 @@ The app opens on a **hands-free vehicle inspection checklist**, for people who n
 - Progress is saved on the device after every answer. Finishing writes a CSV, which you can share or find in the Files app.
 
 The checks and limits are samples, not a real inspection standard. Edit `ChecklistItem.all` in `Inspection.swift` to use your own.
+
+### Voice notes
+
+After the last question, press the microphone and speak in Japanese or English. The text is added to the review page and the CSV, and can be corrected by touch.
+
+Where the device supports it, speech is recognized on the device. Otherwise the audio is sent to Apple and an internet connection is needed. The page shows which applies.
 
 ## Playground gestures
 
@@ -82,6 +88,7 @@ The cursor shows where the fingertip appears in the camera picture, not the spot
 
 - One hand at a time.
 - Gloves have not been tested.
+- Voice notes may be less accurate in noisy places.
 - In landscape, the review page may need scrolling, which works by touch only.
 - Pointing straight at the camera is unreliable, because the finger looks short and the thumb and index finger can appear to touch.
 - Pinch and drag work well in hands-on use on an iPad (7th generation), but the automated tests cover them with simulated values only.
