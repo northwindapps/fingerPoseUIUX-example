@@ -1,5 +1,7 @@
 # Finger Pose UI/UX Example
 
+<img src="docs/demo.gif" width="360" alt="Hand gestures answering an inspection checklist on an iPad: pinching OK, holding a thumb up, and sliding to set a number">
+
 An example iPad app that uses hand gestures as an interface. It recognizes hand shapes from the live camera, tracks your index fingertip as a cursor, and lets you press on-screen buttons and drag cards with a pinch.
 
 It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Hand tracking runs on the device and no video is sent anywhere. Voice notes are the exception: see [Voice notes](#voice-notes).
