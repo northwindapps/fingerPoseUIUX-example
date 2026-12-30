@@ -1,6 +1,6 @@
 # Finger Pose UI/UX Example
 
-<img src="docs/demo.gif" width="360" alt="Hand gestures answering an inspection checklist on an iPad: pinching OK, holding a thumb up, and sliding to set a number">
+<img src="docs/order.gif" width="360" alt="Ordering food on an iPad by pointing and pinching in the air, with the total going up">
 
 An example iPad app that uses hand gestures as an interface. It recognizes hand shapes from the live camera, tracks your index fingertip as a cursor, and lets you press on-screen buttons and drag cards with a pinch.
 
@@ -9,6 +9,8 @@ It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://a
 The app opens on a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. The start screen also links to a **burger order demo** and a **gesture playground** for trying every gesture.
 
 ## Inspection checklist
+
+<img src="docs/demo.gif" width="360" alt="Hand gestures answering an inspection checklist on an iPad: pinching OK, holding a thumb up, and sliding to set a number">
 
 - One question per screen with large buttons, then a review page where any answer can be changed.
 - Hold 👍 for one second to answer OK or save a number. The thumb must be released before it can answer again.
