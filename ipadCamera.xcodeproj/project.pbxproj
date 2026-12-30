@@ -29,6 +29,7 @@
 		A56D128AEE77D4C0F12C23A7 /* OrderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72B01D8D948B06A95BA0E65B /* OrderView.swift */; };
 		AAA6F0CF767C9B5E0CA78A20 /* open_palm.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 9C8F3267AB3D4BDD0D5F9C26 /* open_palm.jpg */; };
 		AF538CE61077B47C5B993431 /* CameraPreview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4806F9009AAE3265778F59A9 /* CameraPreview.swift */; };
+		B5F18C90C9B3BBC9E6492D23 /* CameraRecoveryTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C75F4512C8DF76858598E8BE /* CameraRecoveryTests.swift */; };
 		B6DC8A33BDBBFB908DF4E836 /* Pods_ipadCamera.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B61AE3952BB1086BCAC35948 /* Pods_ipadCamera.framework */; };
 		C0809A453A638C2E9321B837 /* victory.jpg in Resources */ = {isa = PBXBuildFile; fileRef = FCB49B3BFBF9B47CF565CBF9 /* victory.jpg */; };
 		C1C72E9F47B09FA36A06B5E1 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5B86D5D6DAF9C2B34069917A /* ContentView.swift */; };
@@ -39,6 +40,7 @@
 		D8BE011462BB0852F867D09D /* Inspection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BFF04E969CBE681DE0FEB8A /* Inspection.swift */; };
 		DEA79F2BE8DCF9870D0CC473 /* TickerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 697114C5613B843F790C6379 /* TickerTests.swift */; };
 		E2BA64D78EEE001652682DC0 /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6632CEBF2E38451F8C225F7B /* RootView.swift */; };
+		ED4A0E2071D537ED359F7EF3 /* CameraWatchdog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8E6D08F0523207167B35291C /* CameraWatchdog.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -78,6 +80,7 @@
 		7D467C63E2F479220D0D83D2 /* GestureTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = GestureTests.swift; sourceTree = "<group>"; };
 		7DF9640F7D0FAD6CDC4E3D70 /* ipadCamera.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = ipadCamera.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		846A62450BB1625FD22E2BEB /* fist.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = fist.jpg; path = Images/fist.jpg; sourceTree = "<group>"; };
+		8E6D08F0523207167B35291C /* CameraWatchdog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraWatchdog.swift; sourceTree = "<group>"; };
 		9C5D4B81034699C7B388A795 /* AirTarget.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = AirTarget.swift; sourceTree = "<group>"; };
 		9C8F3267AB3D4BDD0D5F9C26 /* open_palm.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = open_palm.jpg; path = Images/open_palm.jpg; sourceTree = "<group>"; };
 		A06555C4AA312F522D5B1FA0 /* InspectionTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = InspectionTests.swift; sourceTree = "<group>"; };
@@ -86,6 +89,7 @@
 		AEC5599BFD67F40A0D87C160 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		B61AE3952BB1086BCAC35948 /* Pods_ipadCamera.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ipadCamera.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		BC19DB37D75ACA7A92EF5D01 /* Pods_ipadCameraTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_ipadCameraTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		C75F4512C8DF76858598E8BE /* CameraRecoveryTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CameraRecoveryTests.swift; sourceTree = "<group>"; };
 		E17AFA1332EA5CB5770CCEA4 /* ChecklistView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChecklistView.swift; sourceTree = "<group>"; };
 		FCB49B3BFBF9B47CF565CBF9 /* victory.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = victory.jpg; path = Images/victory.jpg; sourceTree = "<group>"; };
 		FCE21BE3673EF2F47E70FBB8 /* OrderTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderTests.swift; sourceTree = "<group>"; };
@@ -146,6 +150,7 @@
 				A06555C4AA312F522D5B1FA0 /* InspectionTests.swift */,
 				697114C5613B843F790C6379 /* TickerTests.swift */,
 				FCE21BE3673EF2F47E70FBB8 /* OrderTests.swift */,
+				C75F4512C8DF76858598E8BE /* CameraRecoveryTests.swift */,
 			);
 			name = ipadCameraTests;
 			path = ipadCameraTests;
@@ -191,6 +196,7 @@
 				172A1F35C615486670404B7C /* Order.swift */,
 				72B01D8D948B06A95BA0E65B /* OrderView.swift */,
 				45BAAE2F8379DE7A9D95486E /* AirParts.swift */,
+				8E6D08F0523207167B35291C /* CameraWatchdog.swift */,
 			);
 			name = ipadCamera;
 			path = ipadCamera;
@@ -356,6 +362,7 @@
 				0BB26696D0CE02DA31C90141 /* InspectionTests.swift in Sources */,
 				DEA79F2BE8DCF9870D0CC473 /* TickerTests.swift in Sources */,
 				22402A343569063F406DB6DA /* OrderTests.swift in Sources */,
+				B5F18C90C9B3BBC9E6492D23 /* CameraRecoveryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -381,6 +388,7 @@
 				51C7EC7193F96C2DA725FDCA /* Order.swift in Sources */,
 				A56D128AEE77D4C0F12C23A7 /* OrderView.swift in Sources */,
 				439F7DCD390BA197C18C1CA4 /* AirParts.swift in Sources */,
+				ED4A0E2071D537ED359F7EF3 /* CameraWatchdog.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

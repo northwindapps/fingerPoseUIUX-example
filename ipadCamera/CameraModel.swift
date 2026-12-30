@@ -30,12 +30,32 @@ final class CameraModel: NSObject, ObservableObject {
     private var lostFrames = 0
     private let maxLostFrames = 8   // how long a drag survives losing sight of the hand
 
+    private var watchdog = CameraWatchdog()
+    private var watchdogTimer: Timer?
+    private var isRecovering = false
+
     // Used only on `queue`.
     private var recognizer: GestureRecognizer?
     private var position: AVCaptureDevice.Position = .front
     private var orientation: AVCaptureVideoOrientation = .portrait
     private var isConfigured = false
     private var lastTimestamp = -1
+
+    override init() {
+        super.init()
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(sessionInterrupted),
+                           name: .AVCaptureSessionWasInterrupted, object: session)
+        center.addObserver(self, selector: #selector(sessionFailed),
+                           name: .AVCaptureSessionRuntimeError, object: session)
+        let timer = Timer(timeInterval: 0.25, repeats: true) { [weak self] _ in self?.checkCamera() }
+        RunLoop.main.add(timer, forMode: .common)
+        watchdogTimer = timer
+    }
+
+    deinit { watchdogTimer?.invalidate() }
+
+    private static var now: TimeInterval { ProcessInfo.processInfo.systemUptime }
 
     func start() {
         AVCaptureDevice.requestAccess(for: .video) { [weak self] granted in
@@ -44,13 +64,18 @@ final class CameraModel: NSObject, ObservableObject {
             guard granted else { return }
             self.queue.async {
                 self.configureIfNeeded()
-                if self.isConfigured, !self.session.isRunning { self.session.startRunning() }
+                guard self.isConfigured else { return }
+                if !self.session.isRunning { self.session.startRunning() }
+                DispatchQueue.main.async { self.watchdog.cameraStarted(now: Self.now) }
             }
         }
     }
 
     func stop() {
-        queue.async { if self.session.isRunning { self.session.stopRunning() } }
+        queue.async {
+            if self.session.isRunning { self.session.stopRunning() }
+            DispatchQueue.main.async { self.watchdog.cameraStopped() }
+        }
         clearReading()
     }
 
@@ -69,6 +94,47 @@ final class CameraModel: NSObject, ObservableObject {
             self.applyOrientation()
         }
     }
+
+    // MARK: Recovery
+
+    /// Frames can stop at any time, for example when iPadOS takes the camera away.
+    private func checkCamera() {
+        let now = Self.now
+        if hasReading, watchdog.isStale(now: now) { clearReading() }
+        if watchdog.shouldRestart(now: now) {
+            beginRecovery("The camera stopped. Restarting it…")
+            queue.async {
+                self.session.stopRunning()
+                self.session.startRunning()
+            }
+        }
+    }
+
+    @objc private func sessionInterrupted() {
+        DispatchQueue.main.async { self.beginRecovery("The camera is paused by iPadOS. It will resume by itself.") }
+    }
+
+    /// The watchdog restarts the camera if frames do not come back.
+    @objc private func sessionFailed() {
+        DispatchQueue.main.async { self.beginRecovery("The camera stopped. Restarting it…") }
+    }
+
+    private func beginRecovery(_ text: String) {
+        isRecovering = true
+        message = text
+        clearReading()
+    }
+
+    private func frameArrived(size: CGSize) {
+        watchdog.frameArrived(now: Self.now)
+        if frameSize != size { frameSize = size }
+        if isRecovering {
+            isRecovering = false
+            message = nil
+        }
+    }
+
+    private var hasReading: Bool { gesture != nil || pointer != nil || !landmarks.isEmpty }
 
     private func configureIfNeeded() {
         guard !isConfigured else { return }
@@ -152,7 +218,7 @@ extension CameraModel: AVCaptureVideoDataOutputSampleBufferDelegate {
         try? recognizer.recognizeAsync(image: image, timestampInMilliseconds: lastTimestamp)
 
         let size = CGSize(width: image.width, height: image.height)
-        DispatchQueue.main.async { if self.frameSize != size { self.frameSize = size } }
+        DispatchQueue.main.async { self.frameArrived(size: size) }
     }
 }
 
@@ -162,17 +228,22 @@ extension CameraModel: GestureRecognizerLiveStreamDelegate {
                            timestampInMilliseconds: Int, error: Error?) {
         let points = result?.handPoints ?? []
         DispatchQueue.main.async {
-            let reading = result?.handGesture(frameSize: self.frameSize)
-            self.landmarks = points
-            if self.handlePinch(points) { return }
-            let stable = self.stabilizer.update(reading)
-            if self.gesture != stable { self.gesture = stable }
-            if stable == .pointing, points.count == 21 {
-                self.pointer = self.smoother.update(points[Pointing.indexTip])
-            } else if self.pointer != nil {
-                self.pointer = nil
-                self.smoother.reset()
-            }
+            self.handle(points: points, reading: result?.handGesture(frameSize: self.frameSize))
+        }
+    }
+
+    /// Takes in one recognized frame. Called on the main thread.
+    func handle(points: [CGPoint], reading: HandGesture?) {
+        watchdog.resultArrived(now: Self.now)
+        landmarks = points
+        if handlePinch(points) { return }
+        let stable = stabilizer.update(reading)
+        if gesture != stable { gesture = stable }
+        if stable == .pointing, points.count == 21 {
+            pointer = smoother.update(points[Pointing.indexTip])
+        } else if pointer != nil {
+            pointer = nil
+            smoother.reset()
         }
     }
 
