@@ -6,7 +6,7 @@ An example iPad app that uses hand gestures as an interface. It recognizes hand 
 
 It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Hand tracking runs on the device and no video is sent anywhere. Voice notes are the exception: see [Voice notes](#voice-notes).
 
-The app opens on a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. A **gesture playground** for trying every gesture is linked from the start screen.
+The app opens on a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. The start screen also links to a **burger order demo** and a **gesture playground** for trying every gesture.
 
 ## Inspection checklist
 
@@ -24,6 +24,10 @@ The checks and limits are samples, not a real inspection standard. Edit `Checkli
 After the last question, press the microphone and speak in Japanese or English. The text is added to the review page and the CSV, and can be corrected by touch.
 
 Where the device supports it, speech is recognized on the device. Otherwise the audio is sent to Apple and an internet connection is needed. The page shows which applies.
+
+## Burger order demo
+
+The quickest way to see how it works. Pinch food to add it and watch the total change, pinch Undo to remove the last item, and hold 👍 to order. The menu is made up and nothing is charged; edit `MenuItem.all` in `Order.swift` to change it.
 
 ## Playground gestures
 

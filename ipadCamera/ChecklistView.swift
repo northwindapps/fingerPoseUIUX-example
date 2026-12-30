@@ -11,6 +11,7 @@ enum ChecklistTarget: Hashable {
 struct ChecklistView: View {
     @ObservedObject var camera: CameraModel
     let openPlayground: () -> Void
+    let openOrder: () -> Void
 
     @StateObject private var store = InspectionStore()
     @StateObject private var speech = SpeechModel()
@@ -37,9 +38,9 @@ struct ChecklistView: View {
         }
         .padding(32)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background { cameraLayer.ignoresSafeArea() }
-        .overlay { pointerLayer.ignoresSafeArea() }
-        .overlay { holdRing }
+        .background { CameraBackdrop(camera: camera, paused: paused).ignoresSafeArea() }
+        .overlay { PointerLayer(camera: camera, paused: paused, screen: $screen).ignoresSafeArea() }
+        .overlay { HoldRing(thumb: thumbHold.progress, palm: palmHold.progress) }
         .onPreferenceChange(AirTargetFrames<ChecklistTarget>.self) { targets = $0 }
         .onTick(every: 0.05) { checkHolds() }
         .onChange(of: camera.click) { click in
@@ -318,6 +319,7 @@ struct ChecklistView: View {
             switch store.inspection.step {
             case .start:
                 Spacer()
+                Button("🍔 Burger order demo", action: openOrder).font(.headline)
                 Button("Gesture playground", action: openPlayground).font(.headline)
             case .done:
                 Spacer()
@@ -379,46 +381,6 @@ struct ChecklistView: View {
         RoundedRectangle(cornerRadius: 24)
             .strokeBorder(active ? .green : .yellow, lineWidth: active || hovered == target ? 6 : 0)
             .allowsHitTesting(false)
-    }
-
-    private var cameraLayer: some View {
-        ZStack {
-            Color.black
-            CameraPreview(camera: camera)
-            Color.black.opacity(0.7)
-            HandOverlay(points: camera.landmarks, frameSize: camera.frameSize).opacity(paused ? 0.15 : 0.5)
-        }
-    }
-
-    private var pointerLayer: some View {
-        GeometryReader { geo in
-            ZStack {
-                Color.clear
-                if !paused, let pointer = camera.pointer {
-                    PointerView(pointer: pointer, frameSize: camera.frameSize,
-                                isPinching: camera.isPinching, showsCoordinates: false)
-                }
-            }
-            .onAppear { screen = geo.size }
-            .onChange(of: geo.size) { screen = $0 }
-        }
-        .allowsHitTesting(false)
-    }
-
-    @ViewBuilder private var holdRing: some View {
-        let progress = max(thumbHold.progress, palmHold.progress)
-        if progress > 0 {
-            Text(thumbHold.progress > 0 ? "👍" : "✋")
-                .font(.system(size: 80))
-                .frame(width: 180, height: 180)
-                .background(.regularMaterial, in: Circle())
-                .overlay {
-                    Circle().trim(from: 0, to: progress)
-                        .stroke(.green, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                        .rotationEffect(.degrees(-90))
-                }
-                .allowsHitTesting(false)
-        }
     }
 }
 
