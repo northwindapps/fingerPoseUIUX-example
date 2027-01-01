@@ -31,8 +31,12 @@ struct StandMenu: Equatable {
 
     struct Problem: LocalizedError, Equatable {
         let message: String
-        init(_ message: String) { self.message = message }
-        var errorDescription: String? { message }
+        let line: Int?
+        init(_ message: String, line: Int? = nil) {
+            self.message = message
+            self.line = line
+        }
+        var errorDescription: String? { line.map { "Line \($0): " + message } ?? message }
     }
 
     let entries: [Entry]
@@ -76,27 +80,27 @@ struct StandMenu: Equatable {
         for row in rows {
             func field(_ index: Int) -> String { index < row.fields.count ? row.fields[index] : "" }
             guard let kind = Entry.Kind(rawValue: field(type).lowercased()) else {
-                throw Problem("Line \(row.line): type must be item or topping.")
+                throw Problem("type must be item or topping.", line: row.line)
             }
-            guard !Self.key(field(name)).isEmpty else { throw Problem("Line \(row.line): the name is missing.") }
+            guard !Self.key(field(name)).isEmpty else { throw Problem("the name is missing.", line: row.line) }
             guard let cents = Self.cents(field(price)), language == .english || cents % 100 == 0 else {
-                throw Problem("Line \(row.line): \"\(field(price))\" is not a price like \(language == .japanese ? "350" : "3.50").")
+                throw Problem("\"\(field(price))\" is not a price like \(language == .japanese ? "350" : "3.50").", line: row.line)
             }
             let others = aliases.map { field($0).split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) } } ?? []
             var entry = Entry(kind: kind, name: field(name), cents: cents, aliases: others.filter { !Self.key($0).isEmpty })
             if let text = number.map(field), !text.isEmpty {
                 guard let value = Int(text), (1...99).contains(value) else {
-                    throw Problem("Line \(row.line): number must be from 1 to 99.")
+                    throw Problem("number must be from 1 to 99.", line: row.line)
                 }
                 if let owner = numbers[value] {
-                    throw Problem("Line \(row.line): \(entry.name) and \(owner) are both number \(value).")
+                    throw Problem("\(entry.name) and \(owner) are both number \(value).", line: row.line)
                 }
                 numbers[value] = entry.name
                 entry.number = value
             }
             for key in Set(entry.phrases.map(Self.key)) {
                 if let owner = owners[key] {
-                    throw Problem("Line \(row.line): \(entry.name) and \(owner) share the word \"\(key)\".")
+                    throw Problem("\(entry.name) and \(owner) share the word \"\(key)\".", line: row.line)
                 }
                 owners[key] = entry.name
             }
@@ -216,34 +220,45 @@ final class StandMenuStore: ObservableObject {
         if !FileManager.default.fileExists(atPath: file.path) {
             try? sample.write(to: file, atomically: true, encoding: .utf8)
         }
-        load(file, save: false)
+        do {
+            menu = try read(file).menu
+            problem = nil
+        } catch { problem = error.localizedDescription }
     }
 
-    /// A file with a mistake is refused, and the current menu stays.
-    func importMenu(from url: URL) {
+    /// Reads a file without using it yet.
+    func read(_ url: URL) throws -> (csv: String, menu: StandMenu) {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
-        load(url, save: true)
+        let data = try Data(contentsOf: url)
+        // Excel in Japan saves CSV as Shift JIS.
+        let shiftJIS = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(
+            CFStringEncoding(CFStringEncodings.dosJapanese.rawValue)))
+        guard let csv = String(data: data, encoding: .utf8)
+                ?? (language == .japanese ? String(data: data, encoding: shiftJIS) : nil) else {
+            throw StandMenu.Problem("Save the menu as \"CSV UTF-8\" and try again.")
+        }
+        return (csv, try StandMenu(csv: csv, language: language))
     }
 
-    func report(_ error: Error) { problem = error.localizedDescription }
+    /// A sample menu to fill in. The mark at the start makes Excel read it as UTF-8.
+    func writeTemplate(to folder: URL = FileManager.default.temporaryDirectory) throws -> URL {
+        let url = folder.appendingPathComponent(language.fileName.replacingOccurrences(of: "menu", with: "menu-template"))
+        let sample = language == .japanese ? StandMenu.japaneseSampleCSV : StandMenu.sampleCSV
+        let rows = sample.split(whereSeparator: \.isNewline).joined(separator: "\r\n") + "\r\n"
+        try Data(("\u{FEFF}" + rows).utf8).write(to: url, options: .atomic)
+        return url
+    }
 
-    private func load(_ url: URL, save: Bool) {
-        do {
-            let data = try Data(contentsOf: url)
-            // Excel in Japan saves CSV as Shift JIS.
-            let shiftJIS = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(
-                CFStringEncoding(CFStringEncodings.dosJapanese.rawValue)))
-            guard let text = String(data: data, encoding: .utf8)
-                    ?? (language == .japanese ? String(data: data, encoding: shiftJIS) : nil) else {
-                throw StandMenu.Problem("Save the menu as \"CSV UTF-8\" and try again.")
-            }
-            let new = try StandMenu(csv: text, language: language)
-            if save { try data.write(to: file, options: .atomic) }
-            menu = new
-            problem = nil
-        } catch {
-            report(error)
+    /// Saves an edited or imported menu. A mistake is refused, and the current menu stays. A file that could not be read is kept under another name first.
+    func save(_ csv: String) throws {
+        let new = try StandMenu(csv: csv, language: language)
+        if problem != nil, let old = try? Data(contentsOf: file) {
+            try old.write(to: folder.appendingPathComponent(language.fileName.replacingOccurrences(of: ".csv", with: "-unread.csv")),
+                          options: .atomic)
         }
+        try Data(csv.utf8).write(to: file, options: .atomic)
+        menu = new
+        problem = nil
     }
 }

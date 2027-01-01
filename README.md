@@ -6,7 +6,7 @@ An example iPad app that uses hand gestures as an interface. It recognizes hand 
 
 It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Hand tracking runs on the device and no video is sent anywhere. Voice notes and voice orders are the exception: see [Voice notes](#voice-notes).
 
-The app opens on **voice order**, where food stand staff say an order and get a table with a total. **Demos** opens a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. It links to a **burger order demo** and a **gesture playground** for trying every gesture.
+The app opens on **voice order**, where food stand staff say an order and get a table with a total. The project also has earlier demos that are not linked from that page: a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy, with links to a **burger order demo** and a **gesture playground** for trying every gesture. To open them, change `Page.stand` to `Page.checklist` in `RootView.swift`.
 
 ## Inspection checklist
 
@@ -39,7 +39,7 @@ Confirmed orders are numbered from 1 each day and listed under **Orders**, with 
 
 Each item has buttons to delete it and to change its quantity. Point ☝️ and pinch 🤏 to press the buttons without touching the screen.
 
-The menu is `menu.csv`, which can be imported in the app or edited in the Files app:
+Press **Edit menu** to add, change, reorder or delete items and toppings. **Import menu** gives you a template CSV to fill in, and shows what is in your file before using it. The menu is saved as `menu.csv`, which can also be edited in the Files app:
 
 ```csv
 number,type,name,price,also_heard_as

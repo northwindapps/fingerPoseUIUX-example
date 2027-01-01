@@ -94,7 +94,7 @@ final class JapaneseOrderParserTests: XCTestCase {
         let file = folder.appendingPathComponent("excel.csv")
         try XCTUnwrap(csv.data(using: .shiftJIS)).write(to: file)   // what Excel writes in Japan
         let store = StandMenuStore(language: .japanese, folder: folder)
-        store.importMenu(from: file)
+        try store.save(store.read(file).csv)
         XCTAssertNil(store.problem)
         XCTAssertEqual(store.menu.entries.map(\.name), ["カキ氷", "ガム", "カム"], "ガム and カム are different words")
         XCTAssertEqual(store.menu.price(store.menu.entries[0].cents), "¥300")

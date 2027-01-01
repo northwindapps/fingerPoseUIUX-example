@@ -1,6 +1,5 @@
 import AudioToolbox
 import SwiftUI
-import UniformTypeIdentifiers
 
 private enum StandButton: Hashable {
     case speak, undo, lastOrder, newOrder, confirm
@@ -12,7 +11,6 @@ private enum StandButton: Hashable {
 /// Poses start and stop the microphone; everything also works by touch.
 struct StandView: View {
     let camera: CameraModel   // not observed here, or every frame would rebuild the table
-    let openDemos: () -> Void
 
     @StateObject private var store: StandMenuStore
     @AppStorage("orderLanguage") private var language = Self.defaultLanguage
@@ -22,6 +20,7 @@ struct StandView: View {
     @State private var importing = false
     @State private var testing = false
     @State private var showsLog = false
+    @State private var editsMenu = false
     @StateObject private var log = OrderLog()
     /// The picked or corrected text, which fills the table. One line for each time of speaking.
     @State private var orderText = ""
@@ -33,9 +32,8 @@ struct StandView: View {
 
     private static let defaultLanguage = Locale.current.languageCode == "ja" ? OrderLanguage.japanese : .english
 
-    init(camera: CameraModel, openDemos: @escaping () -> Void) {
+    init(camera: CameraModel) {
         self.camera = camera
-        self.openDemos = openDemos
         if #unavailable(iOS 16) {
             UITableView.appearance().backgroundColor = .clear
             UITextView.appearance().backgroundColor = .clear
@@ -90,22 +88,18 @@ struct StandView: View {
                         .frame(width: 200)
                 }
                 ToolbarItemGroup(placement: .navigationBarLeading) {
-                    Button("Demos", action: openDemos)
                     Button("Orders") { speech.cancel(); log.openToday(); showsLog = true }
+                    Button("Edit menu") { speech.cancel(); editsMenu = true }
                 }
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
+                    Button("Import menu") { speech.cancel(); importing = true }
                     Button("Accuracy test") { speech.cancel(); testing = true }
-                    Button("Import menu") { importing = true }
                 }
             }
+            .fullScreenCover(isPresented: $editsMenu) { MenuEditorView(store: store) }
             .sheet(isPresented: $showsLog) { OrderLogView(log: log) }
             .sheet(isPresented: $testing) { SpeechTestView(menu: store.menu) }
-            .fileImporter(isPresented: $importing, allowedContentTypes: [.commaSeparatedText, .plainText]) { result in
-                switch result {
-                case .success(let url): store.importMenu(from: url)
-                case .failure(let error): store.report(error)
-                }
-            }
+            .fullScreenCover(isPresented: $importing) { MenuImportView(store: store) }
         }
         .navigationViewStyle(.stack)
         .overlay {
@@ -281,7 +275,7 @@ struct StandView: View {
         speech.use("")
     }
 
-    private var isOpen: Bool { scenePhase == .active && !importing && !testing && !showsLog }
+    private var isOpen: Bool { scenePhase == .active && !importing && !testing && !showsLog && !editsMenu }
     private var isActive: Bool { isOpen && confirmed == nil }
 
     /// Speaking, or not picked yet.
@@ -353,7 +347,7 @@ struct StandView: View {
             if let problem = store.problem {
                 Text("The menu file was not used. \(problem)").foregroundColor(.orange)
             } else {
-                Text("Edit \(language == .japanese ? "menu-ja.csv" : "menu.csv") in the Files app, or import another CSV.")
+                Text("Saved as \(language == .japanese ? "menu-ja.csv" : "menu.csv") in the Files app. You can also import another CSV.")
             }
         }
     }

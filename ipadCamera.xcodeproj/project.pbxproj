@@ -13,6 +13,7 @@
 		151BB606FE769A408F92B363 /* pointing_up.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3917C8CD15F2AC29F1A1858D /* pointing_up.jpg */; };
 		15F50499CC1B345043FE61DE /* AirTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C5D4B81034699C7B388A795 /* AirTarget.swift */; };
 		22402A343569063F406DB6DA /* OrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCE21BE3673EF2F47E70FBB8 /* OrderTests.swift */; };
+		CD037E5F6E606D92A7B411BC /* MenuEditorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BBF29E76BCFC48B1FF5924B /* MenuEditorTests.swift */; };
 		7456535C59225D01BFD16310 /* OrderLogTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 13C5C9062102ADD8BAE31486 /* OrderLogTests.swift */; };
 		D817522CD824C595A51A611C /* JapaneseOrderParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3535C51D234176623944E8B7 /* JapaneseOrderParserTests.swift */; };
 		72FB787159E67EEE52636A59 /* SpeechTestTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6B8263997DCE971E45E537C /* SpeechTestTests.swift */; };
@@ -23,6 +24,8 @@
 		439F7DCD390BA197C18C1CA4 /* AirParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BAAE2F8379DE7A9D95486E /* AirParts.swift */; };
 		4C6113308E5280414DB72367 /* thumb_up.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3D0711121ACE2EB594ED9422 /* thumb_up.jpg */; };
 		51C7EC7193F96C2DA725FDCA /* Order.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172A1F35C615486670404B7C /* Order.swift */; };
+		13C1194ECE21DF936A505F2A /* MenuImportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 08D9AB80A32CFB6A8AF7B212 /* MenuImportView.swift */; };
+		1836EC74F201D4DB8CF4E29F /* MenuEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DB82DEDDF5A4D963700483B /* MenuEditor.swift */; };
 		B1A7ED208091FCAF779934A3 /* OrderLogView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 56E2B178196E5448605FF342 /* OrderLogView.swift */; };
 		0271984E1DEB6F9D36B4A58E /* OrderLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CB3FBAC3475DE3960D42EEF /* OrderLog.swift */; };
 		5D386E1DBA344BFE460D021D /* JapaneseOrderParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B336E7C6FB36F9FB8FF135A /* JapaneseOrderParser.swift */; };
@@ -71,6 +74,8 @@
 		0D0CD38D86EC44E42EF97E66 /* Pods-ipadCamera.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ipadCamera.debug.xcconfig"; path = "Target Support Files/Pods-ipadCamera/Pods-ipadCamera.debug.xcconfig"; sourceTree = "<group>"; };
 		1637469CBA226D49604CF0FB /* SpeechModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpeechModel.swift; sourceTree = "<group>"; };
 		172A1F35C615486670404B7C /* Order.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Order.swift; sourceTree = "<group>"; };
+		08D9AB80A32CFB6A8AF7B212 /* MenuImportView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MenuImportView.swift; sourceTree = "<group>"; };
+		2DB82DEDDF5A4D963700483B /* MenuEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MenuEditor.swift; sourceTree = "<group>"; };
 		56E2B178196E5448605FF342 /* OrderLogView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderLogView.swift; sourceTree = "<group>"; };
 		9CB3FBAC3475DE3960D42EEF /* OrderLog.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderLog.swift; sourceTree = "<group>"; };
 		6B336E7C6FB36F9FB8FF135A /* JapaneseOrderParser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = JapaneseOrderParser.swift; sourceTree = "<group>"; };
@@ -114,6 +119,7 @@
 		E17AFA1332EA5CB5770CCEA4 /* ChecklistView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChecklistView.swift; sourceTree = "<group>"; };
 		FCB49B3BFBF9B47CF565CBF9 /* victory.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = victory.jpg; path = Images/victory.jpg; sourceTree = "<group>"; };
 		FCE21BE3673EF2F47E70FBB8 /* OrderTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderTests.swift; sourceTree = "<group>"; };
+		0BBF29E76BCFC48B1FF5924B /* MenuEditorTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MenuEditorTests.swift; sourceTree = "<group>"; };
 		13C5C9062102ADD8BAE31486 /* OrderLogTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderLogTests.swift; sourceTree = "<group>"; };
 		3535C51D234176623944E8B7 /* JapaneseOrderParserTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = JapaneseOrderParserTests.swift; sourceTree = "<group>"; };
 		C6B8263997DCE971E45E537C /* SpeechTestTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpeechTestTests.swift; sourceTree = "<group>"; };
@@ -176,6 +182,7 @@
 				A06555C4AA312F522D5B1FA0 /* InspectionTests.swift */,
 				697114C5613B843F790C6379 /* TickerTests.swift */,
 				FCE21BE3673EF2F47E70FBB8 /* OrderTests.swift */,
+				0BBF29E76BCFC48B1FF5924B /* MenuEditorTests.swift */,
 				13C5C9062102ADD8BAE31486 /* OrderLogTests.swift */,
 				3535C51D234176623944E8B7 /* JapaneseOrderParserTests.swift */,
 				C6B8263997DCE971E45E537C /* SpeechTestTests.swift */,
@@ -225,6 +232,8 @@
 				1637469CBA226D49604CF0FB /* SpeechModel.swift */,
 				AB571687C060E2B4B52433D0 /* Ticker.swift */,
 				172A1F35C615486670404B7C /* Order.swift */,
+				08D9AB80A32CFB6A8AF7B212 /* MenuImportView.swift */,
+				2DB82DEDDF5A4D963700483B /* MenuEditor.swift */,
 				56E2B178196E5448605FF342 /* OrderLogView.swift */,
 				9CB3FBAC3475DE3960D42EEF /* OrderLog.swift */,
 				6B336E7C6FB36F9FB8FF135A /* JapaneseOrderParser.swift */,
@@ -401,6 +410,7 @@
 				0BB26696D0CE02DA31C90141 /* InspectionTests.swift in Sources */,
 				DEA79F2BE8DCF9870D0CC473 /* TickerTests.swift in Sources */,
 				22402A343569063F406DB6DA /* OrderTests.swift in Sources */,
+				CD037E5F6E606D92A7B411BC /* MenuEditorTests.swift in Sources */,
 				7456535C59225D01BFD16310 /* OrderLogTests.swift in Sources */,
 				D817522CD824C595A51A611C /* JapaneseOrderParserTests.swift in Sources */,
 				72FB787159E67EEE52636A59 /* SpeechTestTests.swift in Sources */,
@@ -430,6 +440,8 @@
 				27806A7A37B83D65376CC512 /* SpeechModel.swift in Sources */,
 				7CBD37AFF1230992DDC04ACD /* Ticker.swift in Sources */,
 				51C7EC7193F96C2DA725FDCA /* Order.swift in Sources */,
+				13C1194ECE21DF936A505F2A /* MenuImportView.swift in Sources */,
+				1836EC74F201D4DB8CF4E29F /* MenuEditor.swift in Sources */,
 				B1A7ED208091FCAF779934A3 /* OrderLogView.swift in Sources */,
 				0271984E1DEB6F9D36B4A58E /* OrderLog.swift in Sources */,
 				5D386E1DBA344BFE460D021D /* JapaneseOrderParser.swift in Sources */,

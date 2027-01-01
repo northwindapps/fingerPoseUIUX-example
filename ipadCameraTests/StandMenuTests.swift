@@ -50,12 +50,26 @@ final class StandMenuTests: XCTestCase {
 
         let file = folder.appendingPathComponent("new.csv")
         try "type,name,price\nitem,Taco,3".write(to: file, atomically: true, encoding: .utf8)
-        store.importMenu(from: file)
+        try store.save(store.read(file).csv)
         XCTAssertNil(store.problem)
         try "nonsense".write(to: file, atomically: true, encoding: .utf8)
-        store.importMenu(from: file)
-        XCTAssertNotNil(store.problem)
+        XCTAssertThrowsError(try store.read(file))
+        XCTAssertThrowsError(try store.save("nonsense"))
         XCTAssertEqual(store.menu.entries.map(\.name), ["Taco"])
         XCTAssertEqual(StandMenuStore(folder: folder).menu.entries.map(\.name), ["Taco"], "the import is saved")
+    }
+
+    func testTemplateCanBeImported() throws {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        for (language, name, sample) in [(OrderLanguage.english, "menu-template.csv", StandMenu.sample),
+                                         (.japanese, "menu-template-ja.csv", .japaneseSample)] {
+            let store = StandMenuStore(language: language, folder: folder)
+            let file = try store.writeTemplate(to: folder)
+            XCTAssertEqual(file.lastPathComponent, name)
+            XCTAssertEqual(Array(try Data(contentsOf: file).prefix(3)), [0xEF, 0xBB, 0xBF])
+            XCTAssertEqual(try store.read(file).menu, sample)
+        }
     }
 }
