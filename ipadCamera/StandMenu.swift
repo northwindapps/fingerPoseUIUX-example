@@ -1,9 +1,15 @@
 import Foundation
 
-enum OrderLanguage: String, CaseIterable, Identifiable {
+enum OrderLanguage: String, CaseIterable, Identifiable, Codable {
     case english = "en-US", japanese = "ja-JP"
     var id: String { rawValue }
     var title: String { self == .english ? "English" : "日本語" }
+    var currency: String { self == .japanese ? "JPY" : "USD" }
+    func price(_ cents: Int) -> String { self == .japanese ? "¥\(cents / 100)" : MenuItem.price(cents) }
+    /// The price as a plain number, for spreadsheets.
+    func amount(_ cents: Int) -> String {
+        self == .japanese ? "\(cents / 100)" : String(format: "%d.%02d", cents / 100, cents % 100)
+    }
     fileprivate var fileName: String { self == .english ? "menu.csv" : "menu-ja.csv" }
 }
 
@@ -40,7 +46,7 @@ struct StandMenu: Equatable {
             + entries.compactMap { $0.number.map { language == .japanese ? "\($0)番" : "number \($0)" } }
     }
 
-    func price(_ cents: Int) -> String { language == .japanese ? "¥\(cents / 100)" : MenuItem.price(cents) }
+    func price(_ cents: Int) -> String { language.price(cents) }
 
     /// Lowercase letters and digits only, so "Hot dog", "hot-dog" and "hotdog" are the same.
     static func key(_ text: String) -> String {

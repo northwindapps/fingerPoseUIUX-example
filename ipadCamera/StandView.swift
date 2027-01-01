@@ -18,13 +18,15 @@ struct StandView: View {
     @Environment(\.scenePhase) private var scenePhase
     @State private var importing = false
     @State private var testing = false
+    @State private var showsLog = false
+    @StateObject private var log = OrderLog()
     /// The picked or corrected text, which fills the table. One line for each time of speaking.
     @State private var orderText = ""
     /// The order before each pick or deletion, for Undo.
     @State private var history: [String] = []
     @State private var lastOrder = ""
     /// The confirmed order, while the thank you view is shown.
-    @State private var confirmed: ParsedOrder?
+    @State private var confirmed: (order: ParsedOrder, saved: SavedOrder)?
 
     private static let defaultLanguage = Locale.current.languageCode == "ja" ? OrderLanguage.japanese : .english
 
@@ -84,12 +86,16 @@ struct StandView: View {
                         .pickerStyle(.segmented)
                         .frame(width: 200)
                 }
-                ToolbarItem(placement: .navigationBarLeading) { Button("Demos", action: openDemos) }
+                ToolbarItemGroup(placement: .navigationBarLeading) {
+                    Button("Demos", action: openDemos)
+                    Button("Orders") { speech.cancel(); log.openToday(); showsLog = true }
+                }
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Button("Accuracy test") { speech.cancel(); testing = true }
                     Button("Import menu") { importing = true }
                 }
             }
+            .sheet(isPresented: $showsLog) { OrderLogView(log: log) }
             .sheet(isPresented: $testing) { SpeechTestView(menu: store.menu) }
             .fileImporter(isPresented: $importing, allowedContentTypes: [.commaSeparatedText, .plainText]) { result in
                 switch result {
@@ -115,10 +121,16 @@ struct StandView: View {
             }
         }
         .overlay {
-            if let order = confirmed {
-                ThankYouView(camera: camera, menu: store.menu, order: order, isActive: isOpen,
-                             next: { confirmed = nil; listen() },
-                             back: { confirmed = nil; setOrder(lastOrder); lastOrder = "" })
+            if let confirmed {
+                ThankYouView(camera: camera, menu: store.menu, order: confirmed.order, number: confirmed.saved.number,
+                             problem: log.problem, isActive: isOpen,
+                             next: { self.confirmed = nil; lastOrder = ""; listen() },   // it is saved now
+                             back: {
+                                 log.takeBack(confirmed.saved)
+                                 self.confirmed = nil
+                                 setOrder(lastOrder)
+                                 lastOrder = ""
+                             })
             }
         }
         .onChange(of: language) { new in
@@ -210,7 +222,7 @@ struct StandView: View {
             guard confirmed == nil, canConfirm(order) else { return }
             UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
             clear()   // also stops listening; Back brings the order back
-            confirmed = order
+            confirmed = (order, log.add(order, language: store.menu.language))
         case .lastOrder:
             guard canRestore else { return }
             setOrder(lastOrder)
@@ -260,7 +272,7 @@ struct StandView: View {
         speech.use("")
     }
 
-    private var isOpen: Bool { scenePhase == .active && !importing && !testing }
+    private var isOpen: Bool { scenePhase == .active && !importing && !testing && !showsLog }
     private var isActive: Bool { isOpen && confirmed == nil }
 
     /// Speaking, or not picked yet.
@@ -370,6 +382,8 @@ private struct ThankYouView: View {
     @ObservedObject var camera: CameraModel
     let menu: StandMenu
     let order: ParsedOrder
+    let number: Int
+    let problem: String?
     let isActive: Bool
     let next: () -> Void
     let back: () -> Void
@@ -383,11 +397,15 @@ private struct ThankYouView: View {
         ZStack {
             Color(white: 0.04).opacity(0.93).ignoresSafeArea()
             VStack(spacing: 28) {
-                Image(systemName: "checkmark.circle.fill").font(.system(size: 90)).foregroundColor(.green)
                 Text(say("Thank you!", "ありがとうございます！"))
                     .font(.system(size: 60, weight: .heavy))
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
+                VStack(spacing: 0) {
+                    Text(say("Order number", "注文番号")).font(.title2).foregroundColor(.secondary)
+                    Text("\(number)").font(.system(size: 120, weight: .heavy).monospacedDigit()).foregroundColor(.green)
+                }
+                if let problem { Text(problem).font(.headline).foregroundColor(.orange) }
                 HStack(spacing: 24) {
                     button(say("Back", "戻る"), .back, .gray).frame(maxWidth: 180)
                     button(say("✊ Next order", "✊ 次の注文"), .next, .green)
