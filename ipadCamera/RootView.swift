@@ -4,19 +4,22 @@ import SwiftUI
 struct RootView: View {
     @StateObject private var camera = CameraModel()
     @Environment(\.scenePhase) private var scenePhase
-    @State private var page = Page.checklist
+    @State private var page = Page.stand
 
-    private enum Page { case checklist, order, playground }
+    private enum Page { case checklist, order, stand, playground }
 
     var body: some View {
         Group {
             switch page {
             case .checklist:
-                ChecklistView(camera: camera, openPlayground: { page = .playground }, openOrder: { page = .order })
+                ChecklistView(camera: camera, openPlayground: { page = .playground }, openOrder: { page = .order },
+                              openStand: { page = .stand })
             case .order: OrderView(camera: camera) { page = .checklist }
+            case .stand: StandView(camera: camera) { page = .checklist }   // the demos are linked from there
             case .playground: ContentView(camera: camera) { page = .checklist }
             }
         }
+        .preferredColorScheme(page == .stand ? .light : .dark)   // the demos were designed for dark
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             camera.start()

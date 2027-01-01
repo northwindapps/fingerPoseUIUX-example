@@ -130,6 +130,27 @@ final class InspectionTests: XCTestCase {
         XCTAssertEqual(t.text, "First. left tire worn order a new one today")
     }
 
+    func testFinalCorrectionReplacesInsteadOfRepeating() {
+        var t = TranscriptBuilder()
+        t.update("two hot dogs", endsSegment: true)
+        t.update("2 hotdogs", endsSegment: true)
+        XCTAssertEqual(t.text, "2 hotdogs")
+        t.update("2 hotdogs with onion", endsSegment: true)
+        XCTAssertEqual(t.text, "2 hotdogs with onion")
+    }
+
+    func testPauseKeepsWhatWasSaidBefore() {
+        var t = TranscriptBuilder()
+        t.update("two cokes", endsSegment: true)
+        t.update("two", endsSegment: false)
+        t.update("two hot dogs", endsSegment: true)
+        XCTAssertEqual(t.text, "two cokes two hot dogs")
+        var u = TranscriptBuilder()
+        u.update("two cokes", endsSegment: true)
+        u.update("two hot dogs", endsSegment: true)   // no partial result in between
+        XCTAssertEqual(u.text, "two cokes two hot dogs")
+    }
+
     func testHoldFiresOnceUntilReleased() {
         var hold = HoldDetector(duration: 1)
         XCTAssertFalse(hold.update(isHeld: true, now: 10))

@@ -12,6 +12,7 @@ struct ChecklistView: View {
     @ObservedObject var camera: CameraModel
     let openPlayground: () -> Void
     let openOrder: () -> Void
+    let openStand: () -> Void
 
     @StateObject private var store = InspectionStore()
     @StateObject private var speech = SpeechModel()
@@ -319,6 +320,7 @@ struct ChecklistView: View {
             switch store.inspection.step {
             case .start:
                 Spacer()
+                Button("🎤 Voice order", action: openStand).font(.headline)
                 Button("🍔 Burger order demo", action: openOrder).font(.headline)
                 Button("Gesture playground", action: openPlayground).font(.headline)
             case .done:
