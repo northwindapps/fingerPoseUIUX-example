@@ -33,7 +33,7 @@ The quickest way to see how it works. Pinch food to add it and watch the total c
 
 ## Voice order
 
-Staff hold a fist ✊ to start (or press **New order**), open the hand ✋ to stop, and say the order in English, close to the iPad, such as "two hot dogs with onion and ketchup, one with no pickles, and a Coke", and it becomes a table with a total. Words that were guessed are yellow, and words that were not understood are orange. Each new order replaces the last one; **Add to order** continues it. The text can be corrected by touch. **Last order** brings back an order that was replaced. Pinching does not work on this page yet.
+Staff hold a fist ✊ to start (or press **Speak**), open the hand ✋ to stop, and say the order in English or [Japanese](#japanese), close to the iPad, such as "two hot dogs with onion and ketchup, one with no pickles, and a Coke". After they confirm what was heard, it becomes a table with a total. Words that were guessed are yellow, and words that were not understood are orange. Speaking again adds to the order. Toppings said alone, such as "ketchup and mustard", go onto an item already ordered; the pop-up offers the latest item first. **Undo** takes back the last pick or deletion, and **New order** clears the table for the next customer. The text can be corrected by touch. **Last order** brings back the one that was cleared. Hold 👍 or press **Confirm** to finish: a thank you page shows the total, and a fist ✊ starts the next order. Confirmed orders are not saved yet. The red button to the left of each item deletes it. Point ☝️ and pinch 🤏 to press the buttons without touching the screen.
 
 The menu is `menu.csv`, which can be imported in the app or edited in the Files app:
 
@@ -48,6 +48,16 @@ number,type,name,price,also_heard_as
 Everything has a number, which can be said instead of the name: "two number ones with 12 and 15". Say "number" before an item, because a plain number is a quantity. Toppings can be said as plain numbers after "with" or "no". If the `number` column is missing or blank, items are numbered from 1 and toppings from 11.
 
 Put words the app mishears in `also_heard_as`, separated by `|`. Plurals are added automatically. Only words on the menu are ordered; see `OrderParser.swift` for the rules. Speech is recognized on the device where supported, and otherwise sent to Apple.
+
+Apple's recognizer can return several guesses, and the app uses the one that fits the menu best. Once what was said matches the menu well enough and the speaker pauses, a pop-up asks "Did you mean…" with up to three orders. Words that are not on the menu are replaced by the menu names most like them. Hold up 1, 2 or 3 fingers, or tap, to pick one; only then is the table filled. Listening starts again when the pop-up closes, until an open hand ✋ stops it. Hold a fist ✊ to speak again. `threshold` in `OrderParser.swift` sets how good the match must be.
+
+### Japanese
+
+Switch to 日本語 at the top of the page to order in Japanese: 「ホットドッグ、玉ねぎ抜きで2つ」, 「ホットドッグ2つ、1つは玉ねぎ抜きで」 or, with menu numbers, 「1番を2つ、12番入りで」. This menu is a separate file, `menu-ja.csv`, with the same column names and prices in yen. It can be saved from Excel as UTF-8 or Shift JIS. The rules are in `JapaneseOrderParser.swift`.
+
+### Accuracy test
+
+**Accuracy test** shows about 20 orders made from your menu. Read each one aloud, then press **Compare** to run the recordings through on-device and server recognition and count the orders understood correctly. Read them again with the other microphone setting to compare that too. Recordings and results are saved in `SpeechTest` in the Files app, separately for each speaker. The server test sends the recordings to Apple and can be turned off.
 
 ## Playground gestures
 

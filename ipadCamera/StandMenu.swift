@@ -1,5 +1,12 @@
 import Foundation
 
+enum OrderLanguage: String, CaseIterable, Identifiable {
+    case english = "en-US", japanese = "ja-JP"
+    var id: String { rawValue }
+    var title: String { self == .english ? "English" : "日本語" }
+    fileprivate var fileName: String { self == .english ? "menu.csv" : "menu-ja.csv" }
+}
+
 /// What a stand sells, loaded from the owner's CSV.
 struct StandMenu: Equatable {
     struct Entry: Identifiable, Equatable {
@@ -23,17 +30,29 @@ struct StandMenu: Equatable {
     }
 
     let entries: [Entry]
+    let language: OrderLanguage
     var items: [Entry] { entries.filter { $0.kind == .item } }
     var toppings: [Entry] { entries.filter { $0.kind == .topping } }
 
-    /// Lowercase letters and digits only, so "Hot dog", "hot-dog" and "hotdog" are the same.
-    static func key(_ text: String) -> String {
-        text.folding(options: [.caseInsensitive, .diacriticInsensitive, .widthInsensitive], locale: Locale(identifier: "en_US"))
-            .lowercased()
-            .filter { $0.isLetter || $0.isNumber }
+    /// Words for the recognizer to expect.
+    var speechHints: [String] {
+        items.flatMap(\.phrases) + toppings.flatMap(\.phrases)
+            + entries.compactMap { $0.number.map { language == .japanese ? "\($0)番" : "number \($0)" } }
     }
 
-    init(csv: String) throws {
+    func price(_ cents: Int) -> String { language == .japanese ? "¥\(cents / 100)" : MenuItem.price(cents) }
+
+    /// Lowercase letters and digits only, so "Hot dog", "hot-dog" and "hotdog" are the same.
+    static func key(_ text: String) -> String {
+        var options: String.CompareOptions = [.caseInsensitive, .widthInsensitive]
+        // In Japanese this would turn ガ into カ.
+        if !text.unicodeScalars.contains(where: { $0.value >= 0x3000 }) { options.insert(.diacriticInsensitive) }
+        let plain = text.folding(options: options, locale: Locale(identifier: "en_US")).precomposedStringWithCanonicalMapping
+        return String(plain.lowercased().filter { $0.isLetter || $0.isNumber }.map(JapaneseOrderParser.katakana))
+    }
+
+    init(csv: String, language: OrderLanguage = .english) throws {
+        self.language = language
         var rows = Self.rows(csv)
         guard !rows.isEmpty else { throw Problem("The menu file is empty.") }
         let header = rows.removeFirst().fields.map { $0.lowercased() }
@@ -54,8 +73,8 @@ struct StandMenu: Equatable {
                 throw Problem("Line \(row.line): type must be item or topping.")
             }
             guard !Self.key(field(name)).isEmpty else { throw Problem("Line \(row.line): the name is missing.") }
-            guard let cents = Self.cents(field(price)) else {
-                throw Problem("Line \(row.line): \"\(field(price))\" is not a price like 3.50.")
+            guard let cents = Self.cents(field(price)), language == .english || cents % 100 == 0 else {
+                throw Problem("Line \(row.line): \"\(field(price))\" is not a price like \(language == .japanese ? "350" : "3.50").")
             }
             let others = aliases.map { field($0).split(separator: "|").map { $0.trimmingCharacters(in: .whitespaces) } } ?? []
             var entry = Entry(kind: kind, name: field(name), cents: cents, aliases: others.filter { !Self.key($0).isEmpty })
@@ -89,9 +108,11 @@ struct StandMenu: Equatable {
         self.entries = entries
     }
 
-    /// Exact, without going through floating point. Accepts "3.50", "$3.5" and "3".
+    /// Exact, without going through floating point. Accepts "3.50", "$3.5", "3", "¥350" and "350円".
     static func cents(_ text: String) -> Int? {
-        let number = text.hasPrefix("$") ? String(text.dropFirst()) : text
+        var number = text
+        if let sign = number.first, "$¥￥".contains(sign) { number.removeFirst() }
+        if number.hasSuffix("円") { number.removeLast() }
         let parts = number.split(separator: ".", omittingEmptySubsequences: false)
         func digits(_ part: Substring) -> Bool { !part.isEmpty && part.allSatisfy { ("0"..."9").contains($0) } }
         guard (1...2).contains(parts.count), parts.allSatisfy(digits), parts[0].count <= 6,
@@ -145,23 +166,49 @@ struct StandMenu: Equatable {
 
     """
     static let sample = try! StandMenu(csv: sampleCSV)
+
+    static let japaneseSampleCSV = """
+    number,type,name,price,also_heard_as
+    1,item,ホットドッグ,350,ドッグ|ホットドック
+    2,item,ハンバーガー,450,バーガー
+    3,item,ポテト,250,フライドポテト|フライポテト
+    4,item,ドリンク,200,コーラ|ソーダ|ジュース|飲み物
+    11,topping,玉ねぎ,0,たまねぎ|玉葱|オニオン
+    12,topping,ピクルス,30,
+    13,topping,ケチャップ,0,
+    14,topping,マスタード,0,からし
+    15,topping,チリソース,50,チリ
+
+    """
+    static let japaneseSample = try! StandMenu(csv: japaneseSampleCSV, language: .japanese)
 }
 
-/// Keeps the menu as menu.csv in Documents, where the owner can also edit it with the Files app.
+/// Keeps one menu for each language, menu.csv and menu-ja.csv, in Documents, where the owner can also edit it with the Files app.
 final class StandMenuStore: ObservableObject {
     @Published private(set) var menu = StandMenu.sample
     @Published private(set) var problem: String?
 
-    private let file: URL
+    private let folder: URL
+    private var language: OrderLanguage
+    private var file: URL { folder.appendingPathComponent(language.fileName) }
 
-    init(folder: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]) {
-        file = folder.appendingPathComponent("menu.csv")
+    init(language: OrderLanguage = .english, folder: URL = FileManager.default.urls(for: .documentDirectory, in: .userDomainMask)[0]) {
+        self.folder = folder
+        self.language = language
+        reload()
+    }
+
+    func select(_ new: OrderLanguage) {
+        language = new
         reload()
     }
 
     func reload() {
+        let sample = language == .japanese ? StandMenu.japaneseSampleCSV : StandMenu.sampleCSV
+        // Never show the other language's menu, even if this file has a mistake.
+        if menu.language != language { menu = language == .japanese ? .japaneseSample : .sample }
         if !FileManager.default.fileExists(atPath: file.path) {
-            try? StandMenu.sampleCSV.write(to: file, atomically: true, encoding: .utf8)
+            try? sample.write(to: file, atomically: true, encoding: .utf8)
         }
         load(file, save: false)
     }
@@ -178,10 +225,14 @@ final class StandMenuStore: ObservableObject {
     private func load(_ url: URL, save: Bool) {
         do {
             let data = try Data(contentsOf: url)
-            guard let text = String(data: data, encoding: .utf8) else {
+            // Excel in Japan saves CSV as Shift JIS.
+            let shiftJIS = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(
+                CFStringEncoding(CFStringEncodings.dosJapanese.rawValue)))
+            guard let text = String(data: data, encoding: .utf8)
+                    ?? (language == .japanese ? String(data: data, encoding: shiftJIS) : nil) else {
                 throw StandMenu.Problem("Save the menu as \"CSV UTF-8\" and try again.")
             }
-            let new = try StandMenu(csv: text)
+            let new = try StandMenu(csv: text, language: language)
             if save { try data.write(to: file, options: .atomic) }
             menu = new
             problem = nil

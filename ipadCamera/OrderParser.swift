@@ -23,6 +23,16 @@ struct HeardWord: Equatable {
     enum Status: Int { case understood, guessed, unclear }
     let text: String
     var status = Status.understood
+    /// A comma or similar comes before it, which matters in Japanese.
+    var followsPause = false
+}
+
+/// Something that may have been meant.
+struct OrderSuggestion: Equatable {
+    let text: String
+    /// The row of the order that this changes, or nil for something new.
+    let row: Int?
+    let lines: [OrderLine]
 }
 
 struct ParsedOrder: Equatable {
@@ -32,10 +42,18 @@ struct ParsedOrder: Equatable {
 
     var cents: Int { lines.reduce(0) { $0 + $1.cents } }
     var needsCheck: Bool { words.contains { $0.status != .understood } }
+    /// Such as "Hot dog ×2  +Onion −Pickles", one line for each.
+    var summary: String {
+        lines.map { line in
+            ["\(line.item.name) ×\(line.quantity)", (line.added.map { "+" + $0.name } + line.removed.map { "−" + $0.name }).joined(separator: " ")]
+                .filter { !$0.isEmpty }.joined(separator: "  ")
+        }.joined(separator: "\n")
+    }
     func words(_ status: HeardWord.Status) -> [String] { words.filter { $0.status == status }.map(\.text) }
 }
 
-/// Turns an English order into lines by looking only for words on the menu.
+/// Turns an order into lines by looking only for words on the menu.
+/// The rules here are for English; a Japanese menu uses `JapaneseOrderParser`.
 struct OrderParser {
     private typealias Entry = StandMenu.Entry
 
@@ -49,12 +67,14 @@ struct OrderParser {
     private struct Piece { var token: Token; let words: Range<Int> }
 
     private let menu: StandMenu
+    private let japanese: JapaneseOrderParser?
     private let phrases: [String: Entry]
     private let longestPhrase: Int
     private let codes: [Int: Entry]
 
     init(menu: StandMenu) {
         self.menu = menu
+        japanese = menu.language == .japanese ? JapaneseOrderParser(menu: menu) : nil
         codes = Dictionary(menu.entries.compactMap { entry in entry.number.map { ($0, entry) } }) { first, _ in first }
         var exact: [String: Entry] = [:], variants: [String: Entry] = [:], shared = Set<String>()
         for entry in menu.entries {
@@ -252,7 +272,7 @@ struct OrderParser {
         return found.count == 1 ? found[0] : nil
     }
 
-    static func distance(_ a: [Character], _ b: [Character]) -> Int {
+    static func distance<T: Equatable>(_ a: [T], _ b: [T]) -> Int {
         var row = Array(0...b.count)
         guard !a.isEmpty, !b.isEmpty else { return max(a.count, b.count) }
         for i in 1...a.count {
@@ -267,9 +287,202 @@ struct OrderParser {
         return row[b.count]
     }
 
+    /// Which guess fits the menu best. Guesses come most likely first, and that one wins a tie.
+    func bestGuess(_ guesses: [String]) -> Int { ranked(guesses.map(parse)).first ?? 0 }
+
+    /// Missing words count against a guess, so an unclear word is not hidden by leaving it out.
+    private func ranked(_ orders: [ParsedOrder]) -> [Int] {
+        let length = orders.first?.words.count ?? 0
+        let penalties = orders.map { order in
+            order.words.reduce(0) { $0 + $1.status.rawValue } + 2 * max(0, length - order.words.count)
+        }
+        return orders.indices.sorted { (penalties[$0], $0) < (penalties[$1], $1) }
+    }
+
+    // MARK: - Did you mean
+
+    /// How much of what was said must match the menu before it is offered, from 0 to 1.
+    static let threshold = 0.6
+    /// How alike a word and a menu name must be for one to replace the other.
+    private static let likeness = 0.55
+
+    /// Up to three different orders this could be, best first. Words that are not on the menu are
+    /// replaced by the menu names most like them. Empty when nothing passes the threshold.
+    /// Toppings said alone, such as "ketchup and mustard", go onto an item of `order`, the latest first.
+    func suggestions(_ guesses: [String], order: [OrderLine] = []) -> [OrderSuggestion] {
+        let length = guesses.first.map { Self.length(parse($0).words) } ?? 0
+        guard length > 0 else { return [] }
+        let names = soundsOfMenu()
+        // With nothing ordered yet, ask which item the toppings are for.
+        let bases: [(row: Int?, line: OrderLine)] = order.isEmpty
+            ? menu.items.prefix(3).map { (nil, OrderLine(item: $0, quantity: 1)) }
+            : order.indices.reversed().prefix(3).map { ($0, order[$0]) }
+
+        var found: [(suggestion: OrderSuggestion, score: Double)] = []
+        for (rank, guess) in guesses.prefix(5).enumerated() {
+            let penalty = Double(rank) * 0.01
+            for (text, lines, score) in readings(guess, after: "", length: length, names) where score - penalty >= Self.threshold {
+                found.append((OrderSuggestion(text: text, row: nil, lines: lines), score - penalty))
+            }
+            for (i, base) in bases.enumerated() {
+                let start = write(base.line) + (japanese == nil ? " with " : "、")
+                for (text, lines, score) in readings(guess, after: start, length: length, names) {
+                    let score = score - penalty - Double(i) * 0.02
+                    guard score >= Self.threshold, lines != [base.line], lines.allSatisfy({ $0.item == base.line.item }),
+                          parse(text).lines.isEmpty else { continue }
+                    found.append((OrderSuggestion(text: lines.map(write).joined(separator: "\n"), row: base.row, lines: lines), score))
+                }
+            }
+        }
+        var picked: [OrderSuggestion] = []
+        for one in found.enumerated().sorted(by: { ($1.element.score, $0.offset) < ($0.element.score, $1.offset) }).map(\.element.suggestion)
+        where picked.count < 3 && !picked.contains(where: { $0.lines == one.lines && $0.row == one.row }) {
+            picked.append(one)
+        }
+        return picked
+    }
+
+    /// Ways to read a text that follows `start`, with how well each matches the menu, from 0 to 1.
+    private func readings(_ text: String, after start: String, length: Int,
+                          _ names: [(entry: Entry, sounds: [[[Character]]])]) -> [(text: String, lines: [OrderLine], score: Double)] {
+        let skipped = start.isEmpty ? 0 : parse(start).words.count
+        let words = Array(parse(start + text).words.dropFirst(skipped))
+        let own = Self.length(words)
+        guard own > 0 else { return [] }
+        // Words missing from a guess count against it, so an unclear word is not hidden by leaving it out.
+        let missing = Double(max(0, length - own)) / Double(length)
+        return variations(text, words, names).compactMap { text, loss in
+            let order = parse(start + text)
+            guard !order.lines.isEmpty else { return nil }
+            let unsure = order.words.dropFirst(skipped).reduce(0.0) { sum, word in
+                sum + Double(Self.length([word])) * (word.status == .unclear ? 1 : word.status == .guessed ? 0.3 : 0)
+            }
+            return (text, order.lines, 1 - (unsure + loss) / Double(own) - missing)
+        }
+    }
+
+    /// An order line as it could be said, which reads back as the same line.
+    func write(_ line: OrderLine) -> String {
+        let added = line.added.map(\.name), removed = line.removed.map(\.name)
+        if japanese != nil {
+            return line.item.name + (added.isEmpty ? "" : "、" + added.joined(separator: "と") + "入り")
+                + (removed.isEmpty ? "" : "、" + removed.joined(separator: "と") + "抜き") + "、\(line.quantity)つ"
+        }
+        return "\(line.quantity) \(line.item.name)" + (added.isEmpty ? "" : " with " + added.joined(separator: " and "))
+            + (removed.isEmpty ? "" : " without " + removed.joined(separator: " or "))
+    }
+
+    /// The order text with a picked suggestion added, or put in place of the row it changes.
+    func adding(_ suggestion: OrderSuggestion, to text: String) -> String {
+        if let row = suggestion.row { return replacing(row: row, with: suggestion.text, in: text) }
+        return (text.split(whereSeparator: \.isNewline).map(String.init) + [suggestion.text]).joined(separator: "\n")
+    }
+
+    func removing(row: Int, from text: String) -> String { replacing(row: row, with: nil, in: text) }
+
+    /// Only the line of text that holds the row is rewritten, one item on each line.
+    private func replacing(row: Int, with new: String?, in text: String) -> String {
+        var result: [String] = [], first = 0
+        for line in text.split(whereSeparator: \.isNewline).map(String.init) {
+            let rows = parse(line).lines
+            if (first..<first + rows.count).contains(row) {
+                result += rows.enumerated().compactMap { first + $0.offset == row ? new : write($0.element) }
+            } else {
+                result.append(line)
+            }
+            first += rows.count
+        }
+        return result.joined(separator: "\n")
+    }
+
+    private struct Swap { let words: Range<Int>; let name: String; let alike: Double; let length: Int }
+
+    /// The text itself, and with unsure words replaced. `loss` is how much of the replaced words did not match.
+    private func variations(_ text: String, _ words: [HeardWord],
+                            _ names: [(entry: Entry, sounds: [[[Character]]])]) -> [(text: String, loss: Double)] {
+        var swaps: [Swap] = []
+        for start in words.indices where words[start].status != .understood {
+            for end in start + 1...min(start + 3, words.count) {
+                guard words[start..<end].allSatisfy({ $0.status != .understood }) else { break }
+                let heard = sounds(words[start..<end].map(\.text).joined())
+                for (entry, sounds) in names {
+                    let alike = heard.indices.flatMap { way in sounds.map { Self.alike(heard[way], $0[way]) } }.max() ?? 0
+                    if alike >= Self.likeness {
+                        swaps.append(Swap(words: start..<end, name: entry.name, alike: alike, length: Self.length(words[start..<end])))
+                    }
+                }
+            }
+        }
+        swaps.sort { $0.alike > $1.alike }
+        /// Adds the best swaps that do not touch the ones already there.
+        func fill(_ first: [Swap]) -> [Swap] {
+            swaps.reduce(into: first) { chosen, swap in
+                if !chosen.contains(where: { $0.words.overlaps(swap.words) }) { chosen.append(swap) }
+            }
+        }
+        let plans = [[], fill([])] + swaps.prefix(12).map { fill([$0]) }
+        return plans.map { plan in
+            guard !plan.isEmpty else { return (text, 0) }
+            var result = "", i = 0
+            while i < words.count {
+                let swap = plan.first { $0.words.lowerBound == i }
+                let gap = japanese == nil ? " " : words[i].followsPause ? "、" : ""
+                result += (result.isEmpty ? "" : gap) + (swap?.name ?? words[i].text)
+                i = swap?.words.upperBound ?? i + 1
+            }
+            return (result, plan.reduce(0) { $0 + (1 - $1.alike) * Double($1.length) })
+        }
+    }
+
+    private static func length<S: Sequence>(_ words: S) -> Int where S.Element == HeardWord {
+        words.reduce(0) { $0 + StandMenu.key($1.text).count }
+    }
+
+    private static func alike(_ a: [Character], _ b: [Character]) -> Double {
+        let longest = max(a.count, b.count)
+        guard min(a.count, b.count) > 2 else { return a == b ? 1 : 0 }
+        return 1 - Double(distance(a, b)) / Double(longest)
+    }
+
+    private func soundsOfMenu() -> [(entry: Entry, sounds: [[[Character]]])] {
+        menu.entries.map { entry in
+            let keys = japanese == nil ? phrases.filter { $0.value == entry }.map(\.key) : entry.phrases
+            return (entry, keys.map(sounds))
+        }
+    }
+
+    /// How a word is written and, in Japanese, also how it is read, because 玉木 and 玉ねぎ sound more alike than they look.
+    private func sounds(_ text: String) -> [[Character]] {
+        let written = Array(StandMenu.key(text))
+        return japanese == nil ? [written] : [written, Array(Self.reading(text))]
+    }
+
+    private static func reading(_ text: String) -> String {
+        let string = text as CFString
+        let tokenizer = CFStringTokenizerCreate(nil, string, CFRangeMake(0, CFStringGetLength(string)),
+                                                kCFStringTokenizerUnitWord, Locale(identifier: "ja_JP") as CFLocale)
+        var result = ""
+        while !CFStringTokenizerAdvanceToNextToken(tokenizer).isEmpty {
+            if let latin = CFStringTokenizerCopyCurrentTokenAttribute(tokenizer, kCFStringTokenizerAttributeLatinTranscription) as? String {
+                result += latin.lowercased()
+            }
+        }
+        return result
+    }
+
     // MARK: - Meaning
 
+    /// An order built up over several times of speaking, one on each line. Lines are read separately,
+    /// so a number at the start of one cannot change the item at the end of another.
+    func parseLines(_ text: String) -> ParsedOrder {
+        text.split(whereSeparator: \.isNewline).map { parse(String($0)) }.reduce(into: ParsedOrder()) { all, one in
+            all.lines += one.lines
+            all.words += one.words
+        }
+    }
+
     func parse(_ text: String) -> ParsedOrder {
+        if let japanese { return japanese.parse(text) }
         let raw = Self.split(text)
         var order = ParsedOrder(words: raw.map { HeardWord(text: $0) })
         func mark(_ words: Range<Int>, _ status: HeardWord.Status) {

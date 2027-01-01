@@ -9,6 +9,8 @@ final class GestureTests: XCTestCase {
         XCTAssertNil(PoseAction(gesture: .rock, isListening: true))
         XCTAssertNil(PoseAction(gesture: .paper, isListening: false))
         XCTAssertNil(PoseAction(gesture: nil, isListening: true))
+        XCTAssertEqual(PoseAction(gesture: .thumbsUp, isListening: true, canConfirm: true), .confirm)
+        XCTAssertNil(PoseAction(gesture: .thumbsUp, isListening: false, canConfirm: false), "an empty order cannot be confirmed")
     }
 
     private func recognize(_ name: String, quarterTurns: Int = 0) throws -> HandGesture? {
@@ -23,6 +25,50 @@ final class GestureTests: XCTestCase {
         let top = result.gestures.first?.first
         print("PHOTO \(name) turn \(quarterTurns): \(top?.categoryName ?? "no hand") \(top?.score ?? 0) -> \(gesture?.rawValue ?? "nil")")
         return gesture
+    }
+
+    private func fingers(_ name: String, quarterTurns: Int = 0) throws -> Int? {
+        let path = try XCTUnwrap(Bundle(for: Self.self).path(forResource: name, ofType: "jpg"))
+        let photo = rotate(try XCTUnwrap(UIImage(contentsOfFile: path)), quarterTurns: quarterTurns)
+        let result = try RecognizerFactory.make(mode: .image).recognize(image: MPImage(uiImage: photo))
+        return Pointing.fingerCount(result.handPoints, frameSize: photo.size)
+    }
+
+    func testFingerCountInPhotos() throws {
+        XCTAssertEqual(try fingers("pointing_up"), 1)
+        XCTAssertEqual(try fingers("victory"), 2)
+        XCTAssertNil(try fingers("open_palm"))
+        XCTAssertNil(try fingers("fist"))
+    }
+
+    func testThreeFingers() {
+        // Wrist at the bottom; each finger has a middle joint and a tip.
+        func hand(_ raised: [Bool]) -> [CGPoint] {
+            var points = [CGPoint](repeating: CGPoint(x: 0.5, y: 0.9), count: 21)
+            for (i, up) in raised.enumerated() {
+                points[6 + i * 4] = CGPoint(x: 0.5, y: 0.5)
+                points[8 + i * 4] = CGPoint(x: 0.5, y: up ? 0.3 : 0.6)
+            }
+            return points
+        }
+        let size = CGSize(width: 720, height: 1280)
+        XCTAssertEqual(Pointing.fingerCount(hand([true, true, true, false]), frameSize: size), 3)
+        XCTAssertEqual(Pointing.fingerCount(hand([false, true, true, true]), frameSize: size), 3)
+        XCTAssertNil(Pointing.fingerCount(hand([true, true, true, true]), frameSize: size))
+        XCTAssertNil(Pointing.fingerCount([], frameSize: size))
+    }
+
+    func testFingersPickOnceHeld() {
+        var picker = FingerPicker(duration: 0.8)
+        XCTAssertNil(picker.update(2, now: 0))
+        XCTAssertNil(picker.update(nil, now: 0.1), "one misread frame does not restart the hold")
+        XCTAssertNil(picker.update(2, now: 0.2))
+        XCTAssertNil(picker.update(2, now: 0.7))
+        XCTAssertEqual(picker.update(2, now: 0.85), 2)
+        XCTAssertNil(picker.update(1, now: 1))
+        XCTAssertNil(picker.update(3, now: 1.3), "changing the number starts again")
+        XCTAssertNil(picker.update(3, now: 1.9))
+        XCTAssertEqual(picker.update(3, now: 2.1), 3)
     }
 
     private func rotate(_ image: UIImage, quarterTurns: Int) -> UIImage {

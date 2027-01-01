@@ -101,6 +101,15 @@ final class OrderParserTests: XCTestCase {
         check("one", [], unclear: ["one"])
     }
 
+    func testSpeakingAgainAppends() {
+        XCTAssertEqual(parser.parseLines("two hot dogs with onion\na coke\n\none burger").summary,
+                       "Hot dog ×2  +Onion\nDrink ×1\nBurger ×1")
+        XCTAssertEqual(parser.parseLines("").lines, [])
+        let japanese = OrderParser(menu: .japaneseSample)
+        XCTAssertEqual(japanese.parseLines("ホットドッグ\n2つのコーラ").summary, "ホットドッグ ×1\nドリンク ×2",
+                       "the new quantity does not change the earlier item")
+    }
+
     func testTotal() {
         XCTAssertEqual(parser.parse("two hot dogs with chili and pickles and a coke").cents, 2 * (350 + 50 + 25) + 200)
     }
