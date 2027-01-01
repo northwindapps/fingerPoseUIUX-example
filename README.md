@@ -37,7 +37,7 @@ Staff hold a fist ✊ to start (or press **Speak**), open the hand ✋ to stop, 
 
 Confirmed orders are numbered from 1 each day and listed under **Orders**, with the day's sales. An order can be cancelled there. Each day is saved as `orders-<date>.csv` in the `Orders` folder in the Files app, with one row for each item, and can also be shared. Orders are kept on the device only.
 
-The red button to the left of each item deletes it. Point ☝️ and pinch 🤏 to press the buttons without touching the screen.
+Each item has buttons to delete it and to change its quantity. Point ☝️ and pinch 🤏 to press the buttons without touching the screen.
 
 The menu is `menu.csv`, which can be imported in the app or edited in the Files app:
 

@@ -2,7 +2,10 @@ import AudioToolbox
 import SwiftUI
 import UniformTypeIdentifiers
 
-private enum StandButton: Hashable { case speak, undo, lastOrder, newOrder, confirm, delete(Int) }
+private enum StandButton: Hashable {
+    case speak, undo, lastOrder, newOrder, confirm
+    case delete(Int), minus(Int), plus(Int)           // rows of the order
+}
 
 /// The first screen. Staff say the order, close to the iPad, pick what they said from up to three
 /// candidates, and only then see it as a table.
@@ -232,6 +235,12 @@ struct StandView: View {
             guard canEdit, parser.parseLines(orderText).lines.indices.contains(row) else { return }
             history.append(orderText)
             setOrder(parser.removing(row: row, from: orderText))
+        case .minus(let row), .plus(let row):
+            var change = 1
+            if case .minus = button { change = -1 }
+            guard canEdit, let new = OrderParser(menu: store.menu).changing(row: row, by: change, in: orderText) else { return }
+            history.append(orderText)
+            setOrder(new)
         }
         AudioServicesPlaySystemSound(1104)
     }
@@ -285,16 +294,16 @@ struct StandView: View {
             }
             ForEach(Array(order.lines.enumerated()), id: \.offset) { i, line in
                 HStack(spacing: 20) {
-                    Button { press(.delete(i)) } label: {
-                        Image(systemName: "trash.fill")
-                            .foregroundColor(.white)
-                            .frame(width: 60, height: 48)
-                            .background(.red.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
-                    }
-                    .buttonStyle(.plain)
-                    .airButton(.delete(i), in: buttons)
-                    .accessibilityLabel("Delete \(line.item.name)")
-                    Text("\(line.quantity) ×").bold()
+                    rowButton("trash.fill", .delete(i), .red).accessibilityLabel("Delete \(line.item.name)")
+                    rowButton("minus", .minus(i), .gray)
+                        .opacity(line.quantity > 1 ? 1 : 0.35)
+                        .disabled(line.quantity <= 1)
+                        .accessibilityLabel("One less \(line.item.name)")
+                    Text("\(line.quantity)").font(.title.bold().monospacedDigit()).frame(minWidth: 36)
+                    rowButton("plus", .plus(i), .green)
+                        .opacity(line.quantity < 99 ? 1 : 0.35)
+                        .disabled(line.quantity >= 99)
+                        .accessibilityLabel("One more \(line.item.name)")
                     VStack(alignment: .leading, spacing: 4) {
                         Text(line.item.name).bold()
                         if !line.added.isEmpty { Text(names(line.added)).foregroundColor(.secondary) }
@@ -312,6 +321,18 @@ struct StandView: View {
             }
             .font(.largeTitle.bold())
         }
+    }
+
+    private func rowButton(_ symbol: String, _ key: StandButton, _ tint: Color) -> some View {
+        Button { press(key) } label: {
+            Image(systemName: symbol)
+                .font(.title2.bold())
+                .foregroundColor(.white)
+                .frame(width: 60, height: 52)
+                .background(tint.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .airButton(key, in: buttons)
     }
 
     private var menu: some View {

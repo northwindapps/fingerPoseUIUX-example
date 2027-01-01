@@ -380,6 +380,16 @@ struct OrderParser {
 
     func removing(row: Int, from text: String) -> String { replacing(row: row, with: nil, in: text) }
 
+    /// Nil when the quantity would leave 1 to 99; deleting is a separate button.
+    func changing(row: Int, by change: Int, in text: String) -> String? {
+        let rows = parseLines(text).lines
+        guard rows.indices.contains(row) else { return nil }
+        var line = rows[row]
+        line.quantity += change
+        guard (1...99).contains(line.quantity) else { return nil }
+        return replacing(row: row, with: write(line), in: text)
+    }
+
     /// Only the line of text that holds the row is rewritten, one item on each line.
     private func replacing(row: Int, with new: String?, in text: String) -> String {
         var result: [String] = [], first = 0

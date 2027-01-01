@@ -80,6 +80,21 @@ final class SpeechTestTests: XCTestCase {
         XCTAssertEqual(parser.removing(row: 0, from: "a coke"), "")
     }
 
+    func testChangingAQuantity() {
+        let text = "two hot dogs with onion and a burger no pickles\na coke"
+        func changed(_ row: Int, _ by: Int) -> String? {
+            parser.changing(row: row, by: by, in: text).map { parser.parseLines($0).summary }
+        }
+        XCTAssertEqual(changed(0, 1), "Hot dog ×3  +Onion\nBurger ×1  −Pickles\nDrink ×1")
+        XCTAssertEqual(changed(0, -1), "Hot dog ×1  +Onion\nBurger ×1  −Pickles\nDrink ×1")
+        XCTAssertNil(changed(1, -1), "the last one is removed with delete")
+        XCTAssertNil(changed(9, 1))
+        XCTAssertNil(parser.changing(row: 0, by: 1, in: "99 burgers"))
+        let japanese = OrderParser(menu: .japaneseSample)
+        XCTAssertEqual(japanese.changing(row: 0, by: 1, in: "ホットドッグ、玉ねぎ抜きで2つ").map { japanese.parseLines($0).summary },
+                       "ホットドッグ ×3  −玉ねぎ")
+    }
+
     func testToppingsFollowADeletionWhileListening() {
         var guesses = GuessPicker(parser: parser, order: parser.parseLines("a hot dog\na burger").lines)
         guesses.update(["ketchup"], endsSegment: true)
