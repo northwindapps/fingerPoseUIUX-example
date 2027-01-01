@@ -3,6 +3,14 @@ import XCTest
 @testable import ipadCamera
 
 final class GestureTests: XCTestCase {
+    func testPosesStartAndStopSpeech() {
+        XCTAssertEqual(PoseAction(gesture: .rock, isListening: false), .start)
+        XCTAssertEqual(PoseAction(gesture: .paper, isListening: true), .stop)
+        XCTAssertNil(PoseAction(gesture: .rock, isListening: true))
+        XCTAssertNil(PoseAction(gesture: .paper, isListening: false))
+        XCTAssertNil(PoseAction(gesture: nil, isListening: true))
+    }
+
     private func recognize(_ name: String, quarterTurns: Int = 0) throws -> HandGesture? {
         let path = try XCTUnwrap(Bundle(for: Self.self).path(forResource: name, ofType: "jpg"))
         let photo = rotate(try XCTUnwrap(UIImage(contentsOfFile: path)), quarterTurns: quarterTurns)

@@ -4,9 +4,9 @@
 
 An example iPad app that uses hand gestures as an interface. It recognizes hand shapes from the live camera, tracks your index fingertip as a cursor, and lets you press on-screen buttons and drag cards with a pinch.
 
-It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Hand tracking runs on the device and no video is sent anywhere. Voice notes are the exception: see [Voice notes](#voice-notes).
+It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Hand tracking runs on the device and no video is sent anywhere. Voice notes and voice orders are the exception: see [Voice notes](#voice-notes).
 
-The app opens on a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. The start screen also links to a **burger order demo** and a **gesture playground** for trying every gesture.
+The app opens on **voice order**, where food stand staff say an order and get a table with a total. **Demos** opens a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. It links to a **burger order demo** and a **gesture playground** for trying every gesture.
 
 ## Inspection checklist
 
@@ -30,6 +30,24 @@ Where the device supports it, speech is recognized on the device. Otherwise the 
 ## Burger order demo
 
 The quickest way to see how it works. Pinch food to add it and watch the total change, pinch Undo to remove the last item, and hold 👍 to order. The menu is made up and nothing is charged; edit `MenuItem.all` in `Order.swift` to change it.
+
+## Voice order
+
+Staff hold a fist ✊ to start (or press **New order**), open the hand ✋ to stop, and say the order in English, close to the iPad, such as "two hot dogs with onion and ketchup, one with no pickles, and a Coke", and it becomes a table with a total. Words that were guessed are yellow, and words that were not understood are orange. Each new order replaces the last one; **Add to order** continues it. The text can be corrected by touch. **Last order** brings back an order that was replaced. Pinching does not work on this page yet.
+
+The menu is `menu.csv`, which can be imported in the app or edited in the Files app:
+
+```csv
+number,type,name,price,also_heard_as
+1,item,Hot dog,3.50,dog
+4,item,Drink,2.00,soda|coke|cola
+12,topping,Pickles,0.25,
+15,topping,Chili sauce,0.50,chili|chilli|chili source
+```
+
+Everything has a number, which can be said instead of the name: "two number ones with 12 and 15". Say "number" before an item, because a plain number is a quantity. Toppings can be said as plain numbers after "with" or "no". If the `number` column is missing or blank, items are numbered from 1 and toppings from 11.
+
+Put words the app mishears in `also_heard_as`, separated by `|`. Plurals are added automatically. Only words on the menu are ordered; see `OrderParser.swift` for the rules. Speech is recognized on the device where supported, and otherwise sent to Apple.
 
 ## Playground gestures
 

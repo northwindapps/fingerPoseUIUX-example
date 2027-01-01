@@ -13,11 +13,16 @@
 		151BB606FE769A408F92B363 /* pointing_up.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3917C8CD15F2AC29F1A1858D /* pointing_up.jpg */; };
 		15F50499CC1B345043FE61DE /* AirTarget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C5D4B81034699C7B388A795 /* AirTarget.swift */; };
 		22402A343569063F406DB6DA /* OrderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCE21BE3673EF2F47E70FBB8 /* OrderTests.swift */; };
+		EF8E864EB1DFBC385BBA2488 /* OrderParserTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E3F0F9C68246BFAF91A3C80 /* OrderParserTests.swift */; };
+		AC675726DE0EC5AAABE062BC /* StandMenuTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F17A1D202AB50F5EFD98E774 /* StandMenuTests.swift */; };
 		27806A7A37B83D65376CC512 /* SpeechModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1637469CBA226D49604CF0FB /* SpeechModel.swift */; };
 		315C539671254927737692AA /* Pointing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44D216FFCD8A174101CD9981 /* Pointing.swift */; };
 		439F7DCD390BA197C18C1CA4 /* AirParts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 45BAAE2F8379DE7A9D95486E /* AirParts.swift */; };
 		4C6113308E5280414DB72367 /* thumb_up.jpg in Resources */ = {isa = PBXBuildFile; fileRef = 3D0711121ACE2EB594ED9422 /* thumb_up.jpg */; };
 		51C7EC7193F96C2DA725FDCA /* Order.swift in Sources */ = {isa = PBXBuildFile; fileRef = 172A1F35C615486670404B7C /* Order.swift */; };
+		1453BF47D89823BF51B8578F /* StandView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20046BAB9EECC155E526EB08 /* StandView.swift */; };
+		73190B40E800848D1EE2FCC7 /* OrderParser.swift in Sources */ = {isa = PBXBuildFile; fileRef = BCFE4F24192176B6C92327E3 /* OrderParser.swift */; };
+		A69B68D033A132C33629664B /* StandMenu.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10F820F00E24E36373BA2F9C /* StandMenu.swift */; };
 		58D93B6A858AC2A25AD0FC51 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = AEC5599BFD67F40A0D87C160 /* Foundation.framework */; };
 		7AC1A8D545E952FD227B8EC5 /* ChecklistView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E17AFA1332EA5CB5770CCEA4 /* ChecklistView.swift */; };
 		7CBD37AFF1230992DDC04ACD /* Ticker.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB571687C060E2B4B52433D0 /* Ticker.swift */; };
@@ -58,6 +63,9 @@
 		0D0CD38D86EC44E42EF97E66 /* Pods-ipadCamera.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-ipadCamera.debug.xcconfig"; path = "Target Support Files/Pods-ipadCamera/Pods-ipadCamera.debug.xcconfig"; sourceTree = "<group>"; };
 		1637469CBA226D49604CF0FB /* SpeechModel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpeechModel.swift; sourceTree = "<group>"; };
 		172A1F35C615486670404B7C /* Order.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Order.swift; sourceTree = "<group>"; };
+		20046BAB9EECC155E526EB08 /* StandView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StandView.swift; sourceTree = "<group>"; };
+		BCFE4F24192176B6C92327E3 /* OrderParser.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderParser.swift; sourceTree = "<group>"; };
+		10F820F00E24E36373BA2F9C /* StandMenu.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StandMenu.swift; sourceTree = "<group>"; };
 		35C11E8EBD530C61C43A3103 /* Pinch.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Pinch.swift; sourceTree = "<group>"; };
 		3917C8CD15F2AC29F1A1858D /* pointing_up.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = pointing_up.jpg; path = Images/pointing_up.jpg; sourceTree = "<group>"; };
 		3D0711121ACE2EB594ED9422 /* thumb_up.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = thumb_up.jpg; path = Images/thumb_up.jpg; sourceTree = "<group>"; };
@@ -93,6 +101,8 @@
 		E17AFA1332EA5CB5770CCEA4 /* ChecklistView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ChecklistView.swift; sourceTree = "<group>"; };
 		FCB49B3BFBF9B47CF565CBF9 /* victory.jpg */ = {isa = PBXFileReference; includeInIndex = 1; name = victory.jpg; path = Images/victory.jpg; sourceTree = "<group>"; };
 		FCE21BE3673EF2F47E70FBB8 /* OrderTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderTests.swift; sourceTree = "<group>"; };
+		5E3F0F9C68246BFAF91A3C80 /* OrderParserTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = OrderParserTests.swift; sourceTree = "<group>"; };
+		F17A1D202AB50F5EFD98E774 /* StandMenuTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StandMenuTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -150,6 +160,8 @@
 				A06555C4AA312F522D5B1FA0 /* InspectionTests.swift */,
 				697114C5613B843F790C6379 /* TickerTests.swift */,
 				FCE21BE3673EF2F47E70FBB8 /* OrderTests.swift */,
+				5E3F0F9C68246BFAF91A3C80 /* OrderParserTests.swift */,
+				F17A1D202AB50F5EFD98E774 /* StandMenuTests.swift */,
 				C75F4512C8DF76858598E8BE /* CameraRecoveryTests.swift */,
 			);
 			name = ipadCameraTests;
@@ -194,6 +206,9 @@
 				1637469CBA226D49604CF0FB /* SpeechModel.swift */,
 				AB571687C060E2B4B52433D0 /* Ticker.swift */,
 				172A1F35C615486670404B7C /* Order.swift */,
+				20046BAB9EECC155E526EB08 /* StandView.swift */,
+				BCFE4F24192176B6C92327E3 /* OrderParser.swift */,
+				10F820F00E24E36373BA2F9C /* StandMenu.swift */,
 				72B01D8D948B06A95BA0E65B /* OrderView.swift */,
 				45BAAE2F8379DE7A9D95486E /* AirParts.swift */,
 				8E6D08F0523207167B35291C /* CameraWatchdog.swift */,
@@ -362,6 +377,8 @@
 				0BB26696D0CE02DA31C90141 /* InspectionTests.swift in Sources */,
 				DEA79F2BE8DCF9870D0CC473 /* TickerTests.swift in Sources */,
 				22402A343569063F406DB6DA /* OrderTests.swift in Sources */,
+				EF8E864EB1DFBC385BBA2488 /* OrderParserTests.swift in Sources */,
+				AC675726DE0EC5AAABE062BC /* StandMenuTests.swift in Sources */,
 				B5F18C90C9B3BBC9E6492D23 /* CameraRecoveryTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -386,6 +403,9 @@
 				27806A7A37B83D65376CC512 /* SpeechModel.swift in Sources */,
 				7CBD37AFF1230992DDC04ACD /* Ticker.swift in Sources */,
 				51C7EC7193F96C2DA725FDCA /* Order.swift in Sources */,
+				1453BF47D89823BF51B8578F /* StandView.swift in Sources */,
+				73190B40E800848D1EE2FCC7 /* OrderParser.swift in Sources */,
+				A69B68D033A132C33629664B /* StandMenu.swift in Sources */,
 				A56D128AEE77D4C0F12C23A7 /* OrderView.swift in Sources */,
 				439F7DCD390BA197C18C1CA4 /* AirParts.swift in Sources */,
 				ED4A0E2071D537ED359F7EF3 /* CameraWatchdog.swift in Sources */,
@@ -477,8 +497,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to recognize your hand gestures. Video stays on this device.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone is used to dictate inspection notes.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Your speech is turned into text for inspection notes. On some devices the audio is sent to Apple.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone is used to dictate orders and inspection notes.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Your speech is turned into text for orders and inspection notes. On some devices the audio is sent to Apple.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -562,8 +582,8 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_KEY_LSSupportsOpeningDocumentsInPlace = YES;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to recognize your hand gestures. Video stays on this device.";
-				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone is used to dictate inspection notes.";
-				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Your speech is turned into text for inspection notes. On some devices the audio is sent to Apple.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "The microphone is used to dictate orders and inspection notes.";
+				INFOPLIST_KEY_NSSpeechRecognitionUsageDescription = "Your speech is turned into text for orders and inspection notes. On some devices the audio is sent to Apple.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIFileSharingEnabled = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
