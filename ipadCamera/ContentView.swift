@@ -160,9 +160,9 @@ struct HandOverlay: View {
                 lines.move(to: placed[a])
                 lines.addLine(to: placed[b])
             }
-            context.stroke(lines, with: .color(.green), lineWidth: 4)
+            context.stroke(lines, with: .color(.go), lineWidth: 4)
             for p in placed {
-                context.fill(Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12)), with: .color(.white))
+                context.fill(Path(ellipseIn: CGRect(x: p.x - 6, y: p.y - 6, width: 12, height: 12)), with: .color(.handDot))
             }
         }
         .allowsHitTesting(false)
@@ -180,7 +180,7 @@ struct PointerView: View {
         GeometryReader { geo in
             let p = Pointing.viewPoint(pointer, frameSize: frameSize, in: geo.size)
             Circle()
-                .strokeBorder(isPinching ? .green : .yellow, lineWidth: 5)
+                .strokeBorder(isPinching ? Color.go : .cursor, lineWidth: 5)
                 .background(Circle().fill(.green.opacity(isPinching ? 0.6 : 0)))
                 .frame(width: 48, height: 48)
                 .scaleEffect(isPinching ? 0.7 : 1)

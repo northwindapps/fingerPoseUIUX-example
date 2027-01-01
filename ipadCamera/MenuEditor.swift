@@ -77,7 +77,7 @@ struct MenuEditorView: View {
         NavigationView {
             List {
                 if let text = saveProblem ?? (problem?.id == nil ? problem?.message : nil) {
-                    Text(text).foregroundColor(.orange)
+                    Text(text).foregroundColor(.warning)
                 }
                 section("Items", $items, kind: .item, problem: problem)
                 section("Toppings", $toppings, kind: .topping, problem: problem)
@@ -132,7 +132,7 @@ struct MenuEditorView: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(draft.name)
                 if !draft.aliases.isEmpty { Text(draft.aliases).font(.footnote).foregroundColor(.secondary) }
-                if let problem { Text(problem).font(.footnote).foregroundColor(.orange) }
+                if let problem { Text(problem).font(.footnote).foregroundColor(.warning) }
             }
             Spacer()
             Text(StandMenu.cents(draft.price).map(language.price) ?? draft.price).monospacedDigit()
@@ -191,7 +191,7 @@ private struct MenuDraftView: View {
                 } footer: {
                     Text("Other names, and words the app hears by mistake. Separate them with commas.")
                 }
-                if let problem, !(draft.name.isEmpty && draft.price.isEmpty) { Text(problem).foregroundColor(.orange) }
+                if let problem, !(draft.name.isEmpty && draft.price.isEmpty) { Text(problem).foregroundColor(.warning) }
             }
             .font(.title3)
             .navigationTitle((isNew ? "New " : "Edit ") + draft.kind.rawValue)

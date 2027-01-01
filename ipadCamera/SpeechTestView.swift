@@ -69,11 +69,11 @@ struct SpeechTestView: View {
                     Text("Apple's first guess: \(score.firstRight)/\(score.count)")
                     Text("Best guess for the menu: \(score.bestRight)/\(score.count)")
                     Text("Right after picking from up to 3: \(score.choiceRight)/\(score.count)")
-                    if score.failed > 0 { Text("\(score.failed) could not be tested").foregroundColor(.orange) }
+                    if score.failed > 0 { Text("\(score.failed) could not be tested").foregroundColor(.warning) }
                 }
                 .monospacedDigit()
             }
-            if let problem = model.problem { Text(problem).foregroundColor(.orange) }
+            if let problem = model.problem { Text(problem).foregroundColor(.warning) }
         } header: {
             Text("Orders understood correctly")
         } footer: {
@@ -87,7 +87,7 @@ struct SpeechTestView: View {
                 VStack(alignment: .leading, spacing: 6) {
                     HStack {
                         Image(systemName: model.isRecorded(phrase, model.mic) ? "checkmark.circle.fill" : "circle")
-                            .foregroundColor(.green)
+                            .foregroundColor(.go)
                             .accessibilityLabel(model.isRecorded(phrase, model.mic) ? "Recorded" : "Not recorded")
                         Text(phrase).font(.title3)
                         Spacer()

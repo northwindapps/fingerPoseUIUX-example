@@ -60,10 +60,10 @@ struct StandView: View {
                             .font(.title.bold())
                             .foregroundColor(.white)
                             .frame(width: 210, height: 92)
-                            .background(.green.opacity(0.7), in: RoundedRectangle(cornerRadius: 14))
+                            .background(canConfirm(order) ? Color.go : Color(.systemGray), in: RoundedRectangle(cornerRadius: 14))
                     }
                     .buttonStyle(.plain)
-                    .opacity(canConfirm(order) ? 1 : 0.35)
+                    .opacity(canConfirm(order) ? 1 : 0.6)
                     .disabled(!canConfirm(order))
                     .airButton(.confirm, in: buttons)
                     .padding(.trailing, 20)
@@ -74,7 +74,7 @@ struct StandView: View {
                         lines(order)
                         menu
                     }
-                    .listRowBackground(Color(white: 0.12).opacity(0.75))
+                    .listRowBackground(Color(.secondarySystemGroupedBackground).opacity(0.85))
                 }
                 .clearBackground()
             }
@@ -184,7 +184,7 @@ struct StandView: View {
             Text("Heard")
         } footer: {
             if let problem = speech.problem {
-                Text(problem).foregroundColor(.orange)
+                Text(problem).foregroundColor(.warning)
             } else {
                 Text(SpeechModel.isOnDevice(language.rawValue)
                      ? "Speech stays on this device." : "Speech is sent to Apple to be recognized.")
@@ -294,7 +294,7 @@ struct StandView: View {
                         .disabled(line.quantity <= 1)
                         .accessibilityLabel("One less \(line.item.name)")
                     Text("\(line.quantity)").font(.title.bold().monospacedDigit()).frame(minWidth: 36)
-                    rowButton("plus", .plus(i), .green)
+                    rowButton("plus", .plus(i), .go)
                         .opacity(line.quantity < 99 ? 1 : 0.35)
                         .disabled(line.quantity >= 99)
                         .accessibilityLabel("One more \(line.item.name)")
@@ -323,7 +323,7 @@ struct StandView: View {
                 .font(.title2.bold())
                 .foregroundColor(.white)
                 .frame(width: 60, height: 52)
-                .background(tint.opacity(0.7), in: RoundedRectangle(cornerRadius: 12))
+                .background(tint.opacity(0.9), in: RoundedRectangle(cornerRadius: 12))
         }
         .buttonStyle(.plain)
         .airButton(key, in: buttons)
@@ -345,7 +345,7 @@ struct StandView: View {
             Text("Menu")
         } footer: {
             if let problem = store.problem {
-                Text("The menu file was not used. \(problem)").foregroundColor(.orange)
+                Text("The menu file was not used. \(problem)").foregroundColor(.warning)
             } else {
                 Text("Saved as \(language == .japanese ? "menu-ja.csv" : "menu.csv") in the Files app. You can also import another CSV.")
             }
@@ -360,8 +360,8 @@ struct StandView: View {
             var part = AttributedString(word.text)
             switch word.status {
             case .understood: break
-            case .guessed: part.foregroundColor = .yellow
-            case .unclear: part.foregroundColor = .orange; part.underlineStyle = .single
+            case .guessed: part.foregroundColor = .guess
+            case .unclear: part.foregroundColor = .warning; part.underlineStyle = .single
             }
             result += part + AttributedString(" ")
         }
@@ -410,7 +410,7 @@ private struct ThankYouView: View {
 
     var body: some View {
         ZStack {
-            Color(white: 0.04).opacity(0.93).ignoresSafeArea()
+            Color(.systemBackground).opacity(0.93).ignoresSafeArea()
             VStack(spacing: 28) {
                 Text(say("Thank you!", "ありがとうございます！"))
                     .font(.system(size: 60, weight: .heavy))
@@ -418,14 +418,14 @@ private struct ThankYouView: View {
                     .minimumScaleFactor(0.5)
                 VStack(spacing: 0) {
                     Text(say("Order number", "注文番号")).font(.title2).foregroundColor(.secondary)
-                    Text("\(number)").font(.system(size: 120, weight: .heavy).monospacedDigit()).foregroundColor(.green)
+                    Text("\(number)").font(.system(size: 120, weight: .heavy).monospacedDigit()).foregroundColor(.go)
                 }
-                if let problem { Text(problem).font(.headline).foregroundColor(.orange) }
+                if let problem { Text(problem).font(.headline).foregroundColor(.warning) }
                 HStack(spacing: 24) {
                     button(say("Back", "戻る"), .back, .gray).frame(maxWidth: 180)
-                    button(say("✊ Next order", "✊ 次の注文"), .next, .green)
+                    button(say("✊ Next order", "✊ 次の注文"), .next, .go)
                 }
-                ProgressView(value: fistHold.progress).tint(.green).opacity(fistHold.progress > 0 ? 1 : 0)
+                ProgressView(value: fistHold.progress).tint(.go).opacity(fistHold.progress > 0 ? 1 : 0)
                 HStack {
                     Text(say("Total", "合計"))
                     Spacer()
@@ -463,7 +463,7 @@ private struct ThankYouView: View {
                 .foregroundColor(.white)
                 .frame(maxWidth: .infinity)
                 .frame(height: 84)
-                .background(tint.opacity(0.7), in: RoundedRectangle(cornerRadius: 14))
+                .background(tint.opacity(0.9), in: RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
         .airButton(key, in: buttons)
@@ -518,7 +518,7 @@ private struct DidYouMean: View {
             }
             .padding(28)
             .frame(maxWidth: 640)
-            .background(Color(white: 0.1).opacity(0.88), in: RoundedRectangle(cornerRadius: 28))
+            .background(Color(.systemBackground).opacity(0.94), in: RoundedRectangle(cornerRadius: 28))
             .padding()
         }
         .accessibilityAddTraits(.isModal)
@@ -529,7 +529,7 @@ private struct DidYouMean: View {
         let isHeld = picker.fingers == i + 1
         return Button { pick(i) } label: {
             HStack(spacing: 20) {
-                Text("\(i + 1)").font(.system(size: 44, weight: .heavy)).foregroundColor(.green)
+                Text("\(i + 1)").font(.system(size: 44, weight: .heavy)).foregroundColor(.go)
                 Text(choice.summary).font(.title2.bold()).multilineTextAlignment(.leading)
                 Spacer(minLength: 0)
                 Text(choice.price).font(.title3.monospacedDigit()).foregroundColor(.secondary)
@@ -539,12 +539,12 @@ private struct DidYouMean: View {
             .background(alignment: .leading) {
                 // Fills from the left while the fingers are held.
                 GeometryReader { geo in
-                    Color.green.opacity(0.4).frame(width: geo.size.width * (isHeld ? picker.progress : 0))
+                    Color.go.opacity(0.4).frame(width: geo.size.width * (isHeld ? picker.progress : 0))
                 }
             }
-            .background(Color(white: 0.2))
+            .background(Color(.secondarySystemBackground))
             .clipShape(RoundedRectangle(cornerRadius: 16))
-            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(isHeld ? .green : .clear, lineWidth: 4) }
+            .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(isHeld ? Color.go : .clear, lineWidth: 4) }
         }
         .buttonStyle(.plain)
     }
@@ -598,15 +598,15 @@ private struct PosePanel: View {
             VStack(alignment: .leading, spacing: 12) {
                 if let missed {
                     Text(missed.isEmpty ? "Nothing heard. Speak again." : "Not on the menu: “\(missed)”. Speak again.")
-                        .font(.title3.bold()).foregroundColor(.orange)
+                        .font(.title3.bold()).foregroundColor(.warning)
                 }
                 if isListening { Text("● Listening").font(.title.bold()).foregroundColor(.red) }
                 Text(isFinishing ? "Checking…" : "\(pose.emoji) \(isListening ? "Open hand to stop" : "Fist to speak")")
                     .font(.title2.bold())
                 Text("☝️ Point and 🤏 pinch to press a button").foregroundColor(.secondary)
-                ProgressView(value: max(hold.progress, confirmHold.progress)).tint(.green).scaleEffect(y: 3)
+                ProgressView(value: max(hold.progress, confirmHold.progress)).tint(.go).scaleEffect(y: 3)
                 if let problem = camera.permissionDenied ? "Allow Camera in Settings to use hand poses." : camera.message {
-                    Text(problem).font(.footnote).foregroundColor(.orange)
+                    Text(problem).font(.footnote).foregroundColor(.warning)
                 }
             }
             Spacer(minLength: 0)

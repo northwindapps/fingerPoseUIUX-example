@@ -20,6 +20,7 @@ struct RootView: View {
             case .playground: ContentView(camera: camera) { page = .checklist }
             }
         }
+        .preferredColorScheme(page == .stand ? .light : .dark)   // the demos were designed for dark
         .onAppear {
             UIApplication.shared.isIdleTimerDisabled = true
             camera.start()

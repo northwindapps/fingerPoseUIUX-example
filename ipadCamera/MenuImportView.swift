@@ -26,7 +26,7 @@ struct MenuImportView: View {
             List {
                 if let chosen { preview(chosen.name, chosen.csv, chosen.menu) } else { steps }
                 if let problem {
-                    Section { Label(problem, systemImage: "exclamationmark.triangle").foregroundColor(.orange) }
+                    Section { Label(problem, systemImage: "exclamationmark.triangle").foregroundColor(.warning) }
                 }
             }
             .navigationTitle("Import menu · \(language.title)")
@@ -69,7 +69,7 @@ struct MenuImportView: View {
             Text("Keep the first line as it is, and save as CSV. In Numbers, use Export To, then CSV.")
         }
         Section {
-            bigButton("Import CSV", "square.and.arrow.down", .green) { choosing = true }
+            bigButton("Import CSV", "square.and.arrow.down", .go) { choosing = true }
         } header: {
             Text("3. Import it")
         } footer: {
@@ -79,7 +79,7 @@ struct MenuImportView: View {
 
     @ViewBuilder private func preview(_ name: String, _ csv: String, _ menu: StandMenu) -> some View {
         Section {
-            bigButton("Use this menu", "checkmark", .green) {
+            bigButton("Use this menu", "checkmark", .go) {
                 do {
                     try store.save(csv)
                     dismiss()

@@ -11,7 +11,7 @@ struct OrderLogView: View {
         NavigationView {
             List {
                 Section {
-                    if let problem = log.problem { Text(problem).foregroundColor(.orange) }
+                    if let problem = log.problem { Text(problem).foregroundColor(.warning) }
                     if log.totals.isEmpty { Text("No orders yet today.").foregroundColor(.secondary) }
                     ForEach(log.totals, id: \.language) { total in
                         HStack {

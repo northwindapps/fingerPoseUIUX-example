@@ -28,7 +28,7 @@ private struct AirButtonModifier<Key: Hashable>: ViewModifier {
         content
             .overlay {
                 RoundedRectangle(cornerRadius: 14)
-                    .strokeBorder(.yellow, lineWidth: buttons.hovered == key ? 5 : 0)
+                    .strokeBorder(Color.cursor, lineWidth: buttons.hovered == key ? 5 : 0)
                     .padding(-4)
                     .allowsHitTesting(false)
             }
