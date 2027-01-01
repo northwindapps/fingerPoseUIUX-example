@@ -11,6 +11,7 @@ private enum StandButton: Hashable {
 /// Poses start and stop the microphone; everything also works by touch.
 struct StandView: View {
     let camera: CameraModel   // not observed here, or every frame would rebuild the table
+    let openDemos: () -> Void
 
     @StateObject private var store: StandMenuStore
     @AppStorage("orderLanguage") private var language = Self.defaultLanguage
@@ -32,7 +33,8 @@ struct StandView: View {
 
     private static let defaultLanguage = Locale.current.languageCode == "ja" ? OrderLanguage.japanese : .english
 
-    init(camera: CameraModel) {
+    init(camera: CameraModel, openDemos: @escaping () -> Void) {
+        self.openDemos = openDemos
         self.camera = camera
         if #unavailable(iOS 16) {
             UITableView.appearance().backgroundColor = .clear
@@ -94,6 +96,7 @@ struct StandView: View {
                 ToolbarItemGroup(placement: .navigationBarTrailing) {
                     Button("Import menu") { speech.cancel(); importing = true }
                     Button("Accuracy test") { speech.cancel(); testing = true }
+                    Button("Demos", action: openDemos)
                 }
             }
             .fullScreenCover(isPresented: $editsMenu) { MenuEditorView(store: store) }

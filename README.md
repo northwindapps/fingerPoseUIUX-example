@@ -6,7 +6,7 @@ An example iPad app that uses hand gestures as an interface. It recognizes hand 
 
 It is written in Swift and SwiftUI with [MediaPipe Gesture Recognizer](https://ai.google.dev/edge/mediapipe/solutions/vision/gesture_recognizer). Hand tracking runs on the device and no video is sent anywhere. Voice notes and voice orders are the exception: see [Voice notes](#voice-notes).
 
-The app opens on **voice order**, where food stand staff say an order and get a table with a total. The project also has earlier demos that are not linked from that page: a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy, with links to a **burger order demo** and a **gesture playground** for trying every gesture. To open them, change `Page.stand` to `Page.checklist` in `RootView.swift`.
+The app opens on **voice order**, where food stand staff say an order and get a table with a total. **Demos** opens a **hands-free vehicle inspection checklist**, for people who need to enter data while their hands are dirty, gloved or busy. It links to a **burger order demo** and a **gesture playground** for trying every gesture.
 
 ## Inspection checklist
 
@@ -128,6 +128,7 @@ The cursor shows where the fingertip appears in the camera picture, not the spot
 
 - One hand at a time.
 - Gloves have not been tested.
+- Voice orders are sometimes misheard and have to be said again, and there is a delay before the pop-up appears. They have not been tested at a real food stand.
 - Voice notes may be less accurate in noisy places.
 - In landscape, the review page may need scrolling, which works by touch only.
 - Pointing straight at the camera is unreliable, because the finger looks short and the thumb and index finger can appear to touch.
